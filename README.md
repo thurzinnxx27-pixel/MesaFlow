@@ -18,7 +18,7 @@ Plataforma de gestão para restaurantes. Este repositório contém o site comerc
 - Demonstração interativa com dados fictícios salvos apenas no navegador.
 - Regras Firestore iniciais com isolamento por restaurante e acesso negado por padrão; dados de contato da entrega separados dos pedidos exibidos à cozinha.
 - Funções Cloud Functions para criar restaurante, publicar snapshot de cardápio público, receber pedido público com preço calculado no servidor e atualizar status de pedido.
-- Documentação de escopo, dados, configuração, privacidade e preparação comercial.
+- Documentação de escopo, dados, configuração, privacidade, preparação comercial e testes de aceitação.
 
 ### Ainda não disponível para uso real
 - Projeto Firebase criado e vinculado.
@@ -39,7 +39,7 @@ Plataforma de gestão para restaurantes. Este repositório contém o site comerc
 - firestore.rules — regras iniciais de segurança multi-restaurante.
 - firebase.json — configuração do Firebase CLI e emuladores.
 - functions/index.js — funções de servidor.
-- docs/ — documentos internos e instruções.
+- docs/ — documentos internos, instruções e roteiro de testes de aceitação.
 
 ## Próximo passo técnico
 
