@@ -1,10 +1,355 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MesaFlow | Demonstração</title><style>*{box-sizing:border-box}body{margin:0;background:#f8fafc;color:#0f172a;font:15px system-ui}header{background:#0f172a;color:white;padding:20px;display:flex;justify-content:space-between;align-items:center}header b{font-size:23px}header a{color:white}nav{display:flex;gap:8px;overflow:auto;padding:16px;background:white;border-bottom:1px solid #ddd}button,input,select{font:inherit;padding:11px;border-radius:9px;border:1px solid #cbd5e1}button{cursor:pointer;background:white;color:#0f172a}button.primary,button.active{background:#047857;color:white;border-color:#047857}main{max-width:1100px;margin:auto;padding:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}article{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:18px;margin-bottom:10px}h1{font-size:27px}small{color:#64748b}.line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.notice{background:#e2e8f0;padding:12px;border-radius:9px}button:disabled{opacity:.4;cursor:not-allowed}input{max-width:100%}body{background:#080e17;color:#f5f8fc;min-height:100vh}header,nav{background:#101b28;border-color:#253444}header{padding:24px max(24px,calc((100vw - 1100px)/2));border-bottom:1px solid #253444}header b{color:#52e5b0;letter-spacing:-1px}nav{position:sticky;top:0;z-index:3;justify-content:center;backdrop-filter:blur(16px)}main{padding-top:32px}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.045em}h2{letter-spacing:-.03em}article{background:linear-gradient(145deg,#152230,#101b28);border-color:#253444;box-shadow:0 8px 25px #0002;transition:border-color .2s,transform .2s;animation:appear .3s ease both;padding:24px;border-radius:18px}article:hover{border-color:#52e5b066}button,input,select,textarea{background:#0c1520;color:#f5f8fc;border:1px solid #344353;font:inherit;border-radius:9px;padding:11px}button{transition:background .2s,transform .2s}button:hover:not(:disabled){transform:translateY(-2px);border-color:#52e5b0}button.primary,button.active{background:#52e5b0;color:#071710;border-color:#52e5b0;font-weight:700}.notice{background:#142b2a;color:#a7e9d3;border:1px solid #29554b}small{color:#a8b6c7}.note{display:grid;gap:6px;width:100%;color:#b6c3d2}.note textarea{resize:vertical;min-height:80px}.obs{color:#ffd38a;background:#49371c55;padding:6px;border-radius:5px;overflow-wrap:anywhere}@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(max-width:650px){nav{justify-content:flex-start}main{padding:16px}article{padding:18px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}.back-site{display:inline-flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #344353;border-radius:10px;background:#142230;color:#b6c3d2;text-decoration:none;font-size:13px;font-weight:600;transition:background .2s,color .2s,border-color .2s}.back-site:hover,.back-site:focus-visible{background:#17352e;color:#52e5b0;border-color:#52e5b0}.back-site svg{flex-shrink:0;transition:transform .2s}.back-site:hover svg{transform:translateX(-3px)}@media(max-width:480px){header{padding:16px;gap:12px}.back-site{padding:9px 11px;gap:6px;white-space:nowrap}}</style></head><body><header><b>MesaFlow</b><a class="back-site" href="./index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Voltar ao site</span></a></header><nav id="nav"></nav><main><div class="notice">Ambiente demonstrativo · Dados locais · Sem autenticação real</div><div id="app"></div></main><script>
-const key='mesaflow-demo-v1', initial=()=>({tables:8,products:[{id:1,name:'Hambúrguer artesanal',price:32},{id:2,name:'Batata frita',price:18},{id:3,name:'Refrigerante',price:7},{id:4,name:'Pizza individual',price:35}],orders:[],sales:[],restaurants:[{name:'Restaurante demonstração',active:true}]});let db;try{db=JSON.parse(localStorage.getItem(key))||initial()}catch{db=initial()}let page='Salão',table=1,cart={},notes={},orderNote='';const $=id=>document.getElementById(id),money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),total=o=>o.items.reduce((s,i)=>s+i.price*i.qty,0),open=t=>db.orders.filter(o=>o.table===t&&!o.paid),save=()=>{localStorage.setItem(key,JSON.stringify(db));render()},go=p=>{page=p;render()},choose=t=>{table=t;cart={};notes={};orderNote='';go('Pedido')},change=(id,n)=>{cart[id]=Math.max(0,(cart[id]||0)+n);render()},send=()=>{let items=db.products.filter(p=>cart[p.id]>0).map(p=>({...p,qty:cart[p.id],note:notes[p.id]||''}));if(!items.length)return;db.orders.push({id:Date.now(),table,items,note:orderNote,status:'Recebido',paid:false});cart={};notes={};orderNote='';page='Salão';save()},advance=id=>{let o=db.orders.find(o=>o.id===id);o.status=({'Recebido':'Em preparo','Em preparo':'Pronto','Pronto':'Entregue'})[o.status]||o.status;save()},closeTable=t=>{let orders=open(t);if(!orders.length||orders.some(o=>o.status!=='Entregue'))return;if(!confirm('Confirmar pagamento e liberar mesa?'))return;db.sales.push({table:t,value:orders.reduce((s,o)=>s+total(o),0)});orders.forEach(o=>o.paid=true);save()},addProduct=()=>{let name=$('name').value.trim(),price=Number($('price').value);if(!name||!Number.isFinite(price)||price<=0)return alert('Informe nome e preço válido.');db.products.push({id:Date.now(),name,price});save()},addRestaurant=()=>{let name=$('restaurant').value.trim();if(!name)return;db.restaurants.push({name,active:true});save()},toggle=i=>{db.restaurants[i].active=!db.restaurants[i].active;save()},reset=()=>{if(confirm('Apagar todos os dados da demonstração?')){db=initial();cart={};save()}};
-function render(){ $('nav').innerHTML=['Salão','Cozinha','Caixa','Administração','Master','Cardápio'].map(p=>'<button class="'+(page===p?'active':'')+'" onclick="go(\''+p+'\')">'+p+'</button>').join('');let h='<h1>'+page+'</h1>';if(page==='Salão'){h+='<div class="grid">'+Array.from({length:db.tables},(_,i)=>{let t=i+1,o=open(t);return '<article><h2>Mesa '+t+'</h2><p>'+ (o.length?'Em atendimento':'Disponível')+'</p><p>'+money(o.reduce((s,x)=>s+total(x),0))+'</p><button class="primary" onclick="choose('+t+')">Abrir mesa</button>'+o.filter(x=>x.status==='Pronto').map(x=>'<p>Pedido pronto <button onclick="advance('+x.id+')">Entregar</button></p>').join('')+'</article>'}).join('')+'</div>'}
-if(page==='Pedido'){h+='<h2>Mesa '+table+'</h2>'+db.products.map(p=>'<article class="line"><div>'+esc(p.name)+'<br><small>'+money(p.price)+'</small></div><div><button onclick="change('+p.id+',-1)">−</button> '+(cart[p.id]||0)+' <button onclick="change('+p.id+',1)">+</button></div>'+(cart[p.id]>0?'<label class="note">Observação do produto<input maxlength="250" placeholder="Ex.: sem cebola" value="'+esc(notes[p.id]||'')+'" oninput="notes['+p.id+']=this.value"></label>':'')+'</article>').join('')+'<label class="note">Observação geral<textarea maxlength="500" oninput="orderNote=this.value">'+esc(orderNote)+'</textarea></label><h2>'+money(db.products.reduce((s,p)=>s+p.price*(cart[p.id]||0),0))+'</h2><button class="primary" onclick="send()">Enviar à cozinha</button>'}
-if(page==='Cozinha'){let os=db.orders.filter(o=>!o.paid&&['Recebido','Em preparo','Pronto'].includes(o.status));h+=os.length?os.map(o=>'<article><h2>Mesa '+o.table+' · '+o.status+'</h2>'+o.items.map(i=>'<p>'+i.qty+' × '+esc(i.name)+(i.note?'<br><span class="obs">Observação: '+esc(i.note)+'</span>':'')+'</p>').join('')+(o.note?'<p class="obs">Pedido: '+esc(o.note)+'</p>':'')+(o.status!=='Pronto'?'<button class="primary" onclick="advance('+o.id+')">'+(o.status==='Recebido'?'Iniciar preparo':'Marcar pronto')+'</button>':'Aguardando retirada pelo garçom')+'</article>').join(''):'<p>Nenhum pedido na cozinha.</p>'}
-if(page==='Caixa'){h+='<h2>Total recebido: '+money(db.sales.reduce((s,x)=>s+x.value,0))+'</h2>';for(let t=1;t<=db.tables;t++){let os=open(t);if(os.length)h+='<article><h2>Mesa '+t+'</h2>'+os.flatMap(o=>o.items).map(i=>'<p>'+i.qty+' × '+esc(i.name)+' — '+money(i.qty*i.price)+'</p>').join('')+'<h3>'+money(os.reduce((s,o)=>s+total(o),0))+'</h3><button class="primary" '+(os.some(o=>o.status!=='Entregue')?'disabled':'')+' onclick="closeTable('+t+')">Receber e liberar mesa</button></article>'}}
-if(page==='Administração'){h+='<article><h2>Produtos</h2><div class="line"><input id="name" placeholder="Nome do produto"><input id="price" type="number" min=".01" step=".01" placeholder="Preço em reais"><button onclick="addProduct()">Adicionar</button></div>'+db.products.map(p=>'<p>'+esc(p.name)+' — '+money(p.price)+'</p>').join('')+'</article><article><h2>Mesas</h2><p>'+db.tables+' cadastradas</p><button onclick="db.tables++;save()">Adicionar mesa</button></article>'}
-if(page==='Master'){h+='<article><h2>Estabelecimentos (simulação)</h2><input id="restaurant" placeholder="Nome do restaurante"> <button onclick="addRestaurant()">Cadastrar</button>'+db.restaurants.map((r,i)=>'<div class="line">'+esc(r.name)+' · '+(r.active?'Ativo':'Suspenso')+' <button onclick="toggle('+i+')">'+(r.active?'Suspender':'Ativar')+'</button></div>').join('')+'</article><p>O isolamento entre restaurantes ainda não está implementado.</p><button onclick="reset()">Restaurar demonstração</button>'}
-if(page==='Cardápio'){h+='<div class="grid">'+db.products.map(p=>'<article><h3>'+esc(p.name)+'</h3><b>'+money(p.price)+'</b></article>').join('')+'</div>'}$('app').innerHTML=h}render();window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){try{db=JSON.parse(e.newValue);render()}catch{}}});
-</script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080e17">
+<meta name="description" content="Demonstração interativa da plataforma MesaFlow para restaurantes.">
+<title>MesaFlow | Demonstração interativa</title>
+<style>
+:root{color-scheme:dark;--bg:#080e17;--panel:#101b28;--panel2:#142230;--line:#263746;--text:#f4f8fb;--muted:#9aabba;--mint:#52e5b0;--mint2:#143a32;--amber:#ffca78;--red:#ff8585;--blue:#8fc7ff;--radius:17px;--shadow:0 18px 48px #0003}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#15332f 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+.app-shell{min-height:100vh;display:grid;grid-template-columns:246px minmax(0,1fr)}.sidebar{position:sticky;top:0;height:100vh;padding:23px 16px 18px;border-right:1px solid #ffffff12;background:#0b131eeb;backdrop-filter:blur(18px);display:flex;flex-direction:column;z-index:20}.brand-row{display:flex;align-items:center;gap:11px;padding:2px 10px 24px}.brand-mark{width:37px;height:37px;border-radius:12px;background:linear-gradient(145deg,#6af0bd,#2dbb8a);display:grid;place-items:center;color:#062218;font-weight:950;font-size:19px;box-shadow:0 7px 25px #52e5b033}.brand-name{font-size:21px;font-weight:850;letter-spacing:-1px}.brand-name span{color:var(--mint)}.demo-label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-top:1px}.side-caption{padding:12px 11px 7px;color:#6f8294;font-size:10px;text-transform:uppercase;letter-spacing:1.4px;font-weight:800}.side-nav{display:grid;gap:4px}.nav-btn{width:100%;border:1px solid transparent;border-radius:10px;background:transparent;color:#9eafbf;text-align:left;display:flex;align-items:center;gap:12px;padding:10px 11px;font-weight:600;font-size:13px;transition:background .2s,color .2s,border-color .2s}.nav-btn:hover{background:#ffffff08;color:white}.nav-btn.active{background:#15352e;border-color:#285344;color:var(--mint)}.nav-ico{width:19px;text-align:center;font-size:16px;opacity:.95}.nav-label{flex:1}.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);opacity:0}.nav-btn.active .nav-dot{opacity:1}.sidebar-bottom{margin-top:auto}.side-help{border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#14251f,#101b28);padding:14px;margin:10px 2px 14px}.side-help strong{font-size:12px}.side-help p{margin:5px 0 0;color:var(--muted);font-size:11px}.side-footer{padding:8px 10px;color:#718293;font-size:10px;display:flex;justify-content:space-between;gap:10px}.side-footer a{color:#b4c4d2}.main-wrap{min-width:0}.topbar{height:78px;padding:0 clamp(18px,3vw,38px);display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #ffffff12;background:#080e17b8;backdrop-filter:blur(18px);position:sticky;top:0;z-index:10}.top-left{display:flex;align-items:center;gap:13px;min-width:0}.mobile-brand{display:none}.top-kicker{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-weight:800}.top-title{font-size:14px;font-weight:750;white-space:nowrap}.top-actions{display:flex;align-items:center;gap:12px}.plan-control{display:flex;align-items:center;gap:9px;padding:7px 10px 7px 12px;border:1px solid var(--line);border-radius:12px;background:#101b28}.plan-control label{display:grid;line-height:1.25;gap:3px}.plan-control small{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800}.plan-control select{border:0;background:transparent;color:var(--mint);font-weight:750;padding:0 20px 0 0;outline:none;max-width:175px;cursor:pointer}.plan-control option{background:#101b28;color:white}.site-link{border:1px solid var(--line);background:#111e2b;border-radius:10px;padding:10px 13px;color:#c4d0dc;font-size:12px;font-weight:700;white-space:nowrap;transition:.2s}.site-link:hover{border-color:var(--mint);color:var(--mint)}.main-content{max-width:1500px;margin:auto;padding:30px clamp(18px,3vw,38px) 60px}.demo-notice{display:flex;align-items:center;gap:10px;border:1px solid #275346;background:#10271f;padding:11px 14px;border-radius:11px;color:#b6e9d7;font-size:11px;margin-bottom:27px}.notice-pulse{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #52e5b01b;flex-shrink:0}.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 22px}.eyebrow{color:var(--mint);font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:850;margin-bottom:7px}.page-heading h1{font-size:clamp(26px,3vw,36px);letter-spacing:-1.5px;line-height:1.1;margin:0}.page-heading p{color:var(--muted);margin:7px 0 0;font-size:12px}.heading-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#142230;color:#dbe5ed;border-radius:10px;padding:10px 14px;font-weight:700;font-size:12px;transition:transform .18s,border-color .18s,background .18s}.btn:hover{transform:translateY(-2px);border-color:#52e5b088}.btn.primary{background:var(--mint);border-color:var(--mint);color:#062218}.btn.primary:hover{background:#78edc2}.btn.ghost{background:transparent}.btn.danger{color:var(--red);border-color:#713c47;background:#301c25}.btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
+.grid{display:grid;gap:14px}.kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}.panel-grid{grid-template-columns:minmax(0,1.45fr) minmax(270px,.8fr)}.two-col{grid-template-columns:repeat(2,minmax(0,1fr))}.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}.four-col{grid-template-columns:repeat(4,minmax(0,1fr))}.card{min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,#142230ed,#0e1823);padding:19px;box-shadow:0 10px 30px #00000012}.card.soft{background:#101b28}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.card-head h2,.card-head h3{font-size:14px;margin:0;letter-spacing:-.2px}.muted{color:var(--muted)}.tiny{font-size:10px}.kpi{position:relative;overflow:hidden;padding:17px 18px}.kpi:after{content:"";position:absolute;width:88px;height:88px;border-radius:50%;background:#52e5b00a;right:-29px;top:-33px}.kpi-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:650}.kpi-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#1b3933;color:var(--mint);font-size:15px}.kpi-value{font-size:27px;font-weight:850;letter-spacing:-1.2px;margin:12px 0 1px}.kpi-foot{font-size:10px;color:#8295a7}.status{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:750;white-space:nowrap}.status:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}.s-new{color:#ffc875;background:#4a351d88}.s-prep{color:#8fc7ff;background:#1b355088}.s-ready{color:#66e3b3;background:#17433788}.s-done{color:#a7b6c4;background:#273542}.s-out{color:#d4a9ff;background:#3b285388}.s-low{color:#ff9999;background:#4a242988}.list{display:grid;gap:0}.list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff0d}.list-row:last-child{border-bottom:0}.row-main{min-width:0}.row-main strong{display:block;font-size:12px}.row-main small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.amount{font-size:12px;font-weight:800;white-space:nowrap}.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.quick-action{border:1px solid var(--line);border-radius:12px;background:#111e2a;text-align:left;padding:13px;color:#dce7ef;transition:.18s}.quick-action:hover{border-color:#52e5b099;transform:translateY(-2px)}.quick-action b{display:block;font-size:12px;margin:8px 0 2px}.quick-action span{font-size:10px;color:var(--muted)}.quick-ico{font-size:18px;color:var(--mint)}
+.table-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.table-card{position:relative;padding:17px;cursor:pointer;transition:transform .18s,border-color .18s}.table-card:hover{transform:translateY(-3px);border-color:#52e5b088}.table-card.occupied{background:linear-gradient(145deg,#182c2b,#101b28);border-color:#31574e}.table-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.table-number{font-size:21px;font-weight:850;letter-spacing:-1px}.table-total{font-size:19px;font-weight:800;margin:15px 0 2px}.table-card p{margin:0;color:var(--muted);font-size:10px}.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.order-card{padding:17px}.order-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.order-header h3{font-size:14px;margin:0}.order-items{margin:12px 0;padding:10px 0;border-top:1px solid #ffffff10;border-bottom:1px solid #ffffff10;display:grid;gap:8px}.order-item{font-size:11px;color:#d6e0e8}.order-item small{display:block;color:var(--amber);margin:3px 0 0 17px}.order-footer{display:flex;justify-content:space-between;align-items:center;gap:10px}.note-box{border-left:2px solid var(--amber);background:#4a351d44;border-radius:0 8px 8px 0;padding:9px 10px;color:#ffdda6;font-size:11px;margin:10px 0;overflow-wrap:anywhere}
+.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-card{padding:16px}.product-symbol{width:38px;height:38px;border-radius:11px;background:#19382f;display:grid;place-items:center;font-size:19px;margin-bottom:13px}.product-card h3{font-size:13px;margin:0 0 5px}.product-price{font-size:17px;font-weight:850;color:var(--mint)}.product-card p{margin:4px 0 0;font-size:10px;color:var(--muted)}
+.form-card{display:grid;gap:12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field{display:grid;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label,.field>span{font-size:10px;color:#aab9c7;font-weight:750}.field input,.field select,.field textarea,.inline-input{width:100%;min-width:0;background:#09131e;color:#f4f8fb;border:1px solid #344757;border-radius:9px;padding:10px 11px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--mint);box-shadow:0 0 0 3px #52e5b014}.field textarea{resize:vertical;min-height:72px}.field select option{background:#101b28}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+.quantity{display:flex;align-items:center;gap:8px}.quantity button{width:29px;height:29px;padding:0;border-radius:8px;font-size:17px}.quantity strong{min-width:17px;text-align:center;font-size:12px}.order-product{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:13px 0;border-bottom:1px solid #ffffff0d}.order-product:last-child{border-bottom:0}.order-product h3{font-size:12px;margin:0}.order-product p{margin:3px 0 0;color:var(--muted);font-size:10px}.item-note{grid-column:1/-1;max-width:520px}
+.progress{height:7px;background:#263746;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#38ba8c,#70ecc0)}.bar-chart{height:170px;display:flex;align-items:flex-end;gap:10px;padding-top:15px}.bar-col{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;min-width:0}.bar-col i{width:min(100%,32px);border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#68e9b8,#217d60);min-height:4px;box-shadow:0 5px 15px #52e5b018}.bar-col span{font-size:9px;color:var(--muted)}.bar-col b{font-size:9px;color:#c6d3dd;font-weight:650}
+.empty{padding:28px 16px;text-align:center;border:1px dashed #354959;border-radius:13px;color:var(--muted);font-size:12px}.empty strong{display:block;color:#d6e1e9;font-size:13px;margin-bottom:4px}.upgrade{display:flex;align-items:center;justify-content:space-between;gap:17px;border:1px solid #3c6256;border-radius:16px;padding:17px 19px;background:linear-gradient(105deg,#17362e,#12222a);margin-top:16px}.upgrade h3{margin:0 0 4px;font-size:13px}.upgrade p{margin:0;color:#b1c8c0;font-size:11px}.upgrade .btn{flex-shrink:0}
+.tag{font-size:9px;text-transform:uppercase;letter-spacing:1px;font-weight:850;padding:5px 8px;border-radius:6px;background:#1a302d;color:var(--mint)}.divider{height:1px;background:#ffffff10;margin:16px 0}.subhead{font-size:12px;font-weight:800;margin:0 0 12px}.stock-low{color:var(--red);font-weight:800}.stock-good{color:var(--mint);font-weight:800}.data-table{width:100%;border-collapse:collapse;text-align:left}.data-table th{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#8799aa;font-weight:800;padding:10px;border-bottom:1px solid #ffffff16}.data-table td{padding:12px 10px;border-bottom:1px solid #ffffff0c;font-size:11px}.data-table tr:last-child td{border-bottom:0}.table-wrap{overflow-x:auto}
+#toast{position:fixed;bottom:22px;right:22px;z-index:100;max-width:min(370px,calc(100vw - 40px));padding:12px 15px;border:1px solid #356052;border-radius:12px;background:#10251f;color:#d9fff0;box-shadow:var(--shadow);font-size:12px;opacity:0;transform:translateY(8px);pointer-events:none;transition:.22s}#toast.show{opacity:1;transform:translateY(0)}
+.mobile-menu{display:none;border:1px solid var(--line);background:#142230;color:white;border-radius:9px;width:36px;height:36px}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.table-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.app-shell{grid-template-columns:1fr}.sidebar{position:relative;top:auto;height:auto;padding:12px 15px;border-right:0;border-bottom:1px solid #ffffff12;display:block}.brand-row{padding:0 3px 10px}.side-caption,.sidebar-bottom{display:none}.side-nav{display:flex;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}.nav-btn{width:auto;white-space:nowrap;flex-shrink:0;padding:9px 11px}.nav-label{flex:none}.nav-dot{display:none}.topbar{height:68px}.mobile-menu{display:inline-grid;place-items:center}.top-left .top-kicker{display:none}.table-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.topbar{padding:0 14px;gap:8px}.top-actions{gap:7px}.plan-control{padding:6px 8px}.plan-control label small{display:none}.plan-control select{max-width:115px;font-size:11px}.site-link{padding:9px;font-size:0}.site-link:after{content:"Site";font-size:11px}.main-content{padding:18px 14px 40px}.demo-notice{font-size:10px;align-items:flex-start}.page-heading{align-items:flex-start;flex-direction:column}.heading-actions{width:100%}.kpi-grid{gap:9px}.kpi{padding:13px}.kpi-value{font-size:23px}.panel-grid,.two-col,.three-col{grid-template-columns:1fr}.table-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:15px}.upgrade{align-items:flex-start;flex-direction:column}.upgrade .btn{width:100%}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.bar-chart{gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="brand-row"><div class="brand-mark">M</div><div><div class="brand-name">Mesa<span>Flow.</span></div><div class="demo-label">Central de operações</div></div></div>
+  <div class="side-caption">Operação</div>
+  <nav id="sideNav" class="side-nav" aria-label="Navegação principal"></nav>
+  <div class="sidebar-bottom">
+    <div class="side-help"><strong>Uma operação mais organizada.</strong><p>Explore os módulos e teste os fluxos da demonstração.</p></div>
+    <div class="side-footer"><span>Ambiente demonstrativo</span><a href="./index.html#planos">Conhecer planos ↗</a></div>
+  </div>
+</aside>
+<div class="main-wrap">
+  <header class="topbar">
+    <div class="top-left"><button class="mobile-menu" type="button" aria-label="Ir para o início" data-action="home">☰</button><div><div class="top-kicker">MesaFlow / Ambiente de demonstração</div><div class="top-title" id="topTitle">Visão geral</div></div></div>
+    <div class="top-actions">
+      <div class="plan-control"><label for="planSelect"><small>Experimentar plano</small><select id="planSelect" aria-label="Selecionar plano"><option value="basico">Básico · R$ 79,90</option><option value="profissional">Profissional · R$ 149,90</option><option value="completo">Completo · R$ 249,90</option><option value="personalizado">Personalizado · Sob consulta</option></select></label></div>
+      <a class="site-link" href="./index.html" aria-label="Voltar ao site comercial">← Voltar ao site</a>
+    </div>
+  </header>
+  <main class="main-content">
+    <div class="demo-notice"><span class="notice-pulse"></span><span><strong>DEMONSTRAÇÃO INTERATIVA</strong> · Dados fictícios salvos somente neste navegador. Nenhuma ação é enviada a um restaurante real.</span></div>
+    <div class="page-heading"><div><div class="eyebrow" id="pageEyebrow">PAINEL DO RESTAURANTE</div><h1 id="pageTitle">Visão geral</h1><p id="pageSubtitle">Acompanhe o movimento e os principais números da operação.</p></div><div class="heading-actions" id="headingActions"></div></div>
+    <section id="pageContent" aria-live="polite"></section>
+  </main>
+</div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const STORAGE_KEY="mesaflow-demo-v3";
+const OLD_KEY="mesaflow-demo-v1";
+const PLAN={
+ basico:{name:"Básico",price:"R$ 79,90/mês",features:["dashboard","salao","cozinha","caixa","cardapio"],summary:"O essencial para organizar o salão, os pedidos, a cozinha e o caixa."},
+ profissional:{name:"Profissional",price:"R$ 149,90/mês",features:["dashboard","salao","cozinha","caixa","cardapio","entregas","estoque","relatorios"],summary:"Tudo do Básico, com entregas, controle de estoque e relatórios."},
+ completo:{name:"Completo",price:"R$ 249,90/mês",features:["dashboard","salao","cozinha","caixa","cardapio","entregas","estoque","relatorios","clientes","equipe","indicadores"],summary:"Uma visão mais ampla da operação, com clientes, equipe e indicadores."},
+ personalizado:{name:"Personalizado",price:"Sob consulta",features:["dashboard","salao","cozinha","caixa","cardapio","entregas","estoque","relatorios","clientes","equipe","indicadores"],summary:"Uma composição sob medida, explorando todos os módulos nesta demonstração."}
+};
+const NAV=[
+ {id:"dashboard",label:"Visão geral",icon:"⌂"},
+ {id:"salao",label:"Salão e mesas",icon:"▦"},
+ {id:"cozinha",label:"Cozinha",icon:"♨"},
+ {id:"caixa",label:"Caixa",icon:"▣"},
+ {id:"cardapio",label:"Cardápio",icon:"☷"},
+ {id:"entregas",label:"Entregas",icon:"⌁",feature:"entregas",group:"Gestão"},
+ {id:"estoque",label:"Estoque",icon:"▤",feature:"estoque"},
+ {id:"relatorios",label:"Relatórios",icon:"▥",feature:"relatorios"},
+ {id:"clientes",label:"Clientes",icon:"♙",feature:"clientes",group:"Relacionamento"},
+ {id:"equipe",label:"Equipe",icon:"♧",feature:"equipe"},
+ {id:"indicadores",label:"Indicadores",icon:"◫",feature:"indicadores"}
+];
+const PRODUCT_EMOJI=["🍔","🍟","🥤","🍕","🥗","🍰","☕"];
+const dateKey=(date)=>{const d=new Date(date);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const today=()=>dateKey(new Date());
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return dateKey(d)};
+const seed=()=>({
+ plan:"completo",tables:8,
+ products:[
+  {id:1,name:"Hambúrguer artesanal",price:32,stock:28,emoji:"🍔"},
+  {id:2,name:"Batata frita",price:18,stock:16,emoji:"🍟"},
+  {id:3,name:"Refrigerante",price:7,stock:42,emoji:"🥤"},
+  {id:4,name:"Pizza individual",price:35,stock:11,emoji:"🍕"},
+  {id:5,name:"Salada da casa",price:24,stock:9,emoji:"🥗"},
+  {id:6,name:"Brownie com sorvete",price:16,stock:6,emoji:"🍰"}
+ ],
+ orders:[
+  {id:2101,table:2,channel:"Salão",customer:"",address:"",items:[{id:1,name:"Hambúrguer artesanal",price:32,qty:2,note:"Um sem cebola"},{id:2,name:"Batata frita",price:18,qty:1,note:""}],note:"Enviar guardanapos, por favor.",status:"Em preparo",paid:false,createdAt:Date.now()-1000*60*17},
+  {id:2102,table:4,channel:"Salão",customer:"",address:"",items:[{id:4,name:"Pizza individual",price:35,qty:1,note:"Bem passada"}],note:"",status:"Recebido",paid:false,createdAt:Date.now()-1000*60*5},
+  {id:2103,table:null,channel:"Entrega",customer:"Marina Costa",address:"Rua das Flores, 120",items:[{id:3,name:"Refrigerante",price:7,qty:2,note:"Gelado"},{id:6,name:"Brownie com sorvete",price:16,qty:1,note:""}],note:"Portão azul. Interfonar.",status:"Pronto",paid:false,createdAt:Date.now()-1000*60*28}
+ ],
+ sales:[
+  {id:"s1",date:daysAgo(6),amount:385,channel:"Salão"},
+  {id:"s2",date:daysAgo(5),amount:462,channel:"Salão"},
+  {id:"s3",date:daysAgo(4),amount:318,channel:"Entrega"},
+  {id:"s4",date:daysAgo(3),amount:527,channel:"Salão"},
+  {id:"s5",date:daysAgo(2),amount:441,channel:"Entrega"},
+  {id:"s6",date:daysAgo(1),amount:596,channel:"Salão"},
+  {id:"s7",date:today(),amount:428,channel:"Salão"}
+ ],
+ expenses:[
+  {id:"e1",name:"Compra de insumos",amount:185,date:today()},
+  {id:"e2",name:"Embalagens",amount:64,date:daysAgo(1)},
+  {id:"e3",name:"Taxas e serviços",amount:42,date:daysAgo(2)}
+ ],
+ customers:[
+  {id:1,name:"Marina Costa",phone:"(41) 99999-1020",orders:8},
+  {id:2,name:"Lucas Almeida",phone:"(41) 98888-2040",orders:5},
+  {id:3,name:"Camila Santos",phone:"(41) 97777-3010",orders:3}
+ ],
+ team:[
+  {id:1,name:"Ana Martins",role:"Atendimento"},
+  {id:2,name:"Pedro Rocha",role:"Cozinha"},
+  {id:3,name:"João Ribeiro",role:"Caixa"}
+ ]
+});
+let db;
+try{
+ const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem(OLD_KEY);
+ db=raw?JSON.parse(raw):seed();
+ if(!db||typeof db!=="object")db=seed();
+ const defaults=seed();
+ db.plan=PLAN[db.plan]?db.plan:"completo";
+ db.tables=Number(db.tables)||8;
+ db.products=Array.isArray(db.products)?db.products:defaults.products;
+ db.products.forEach((p,i)=>{if(typeof p.stock!=="number")p.stock=[28,16,42,11,9,6][i]??12;if(!p.emoji)p.emoji=PRODUCT_EMOJI[i%PRODUCT_EMOJI.length]});
+ db.orders=Array.isArray(db.orders)?db.orders:defaults.orders;
+ db.orders.forEach(o=>{if(!o.channel)o.channel=o.table?"Salão":"Entrega";if(!o.createdAt)o.createdAt=Date.now();if(!o.items)o.items=[];o.items.forEach(i=>{if(!i.note)i.note=""})});
+ db.sales=Array.isArray(db.sales)?db.sales:defaults.sales;
+ db.expenses=Array.isArray(db.expenses)?db.expenses:defaults.expenses;
+ db.customers=Array.isArray(db.customers)?db.customers:defaults.customers;
+ db.team=Array.isArray(db.team)?db.team:defaults.team;
+}catch(e){db=seed()}
+let page="dashboard",currentTable=1,cart={},itemNotes={},orderNote="",toastTimer=null;
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const orderTotal=o=>(o.items||[]).reduce((sum,i)=>sum+Number(i.price)*Number(i.qty),0);
+const activeOrders=()=>db.orders.filter(o=>!o.paid);
+const ordersForTable=t=>activeOrders().filter(o=>Number(o.table)===Number(t));
+const featureOn=id=>PLAN[db.plan].features.includes(id);
+const isPaidToday=()=>db.sales.filter(s=>s.date===today()).reduce((sum,s)=>sum+s.amount,0);
+const dateTime=t=>new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+const shortDate=d=>new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+const statusClass=s=>({"Recebido":"s-new","Em preparo":"s-prep","Pronto":"s-ready","Entregue":"s-done","Saiu para entrega":"s-out"}[s]||"s-done");
+const pill=s=>'<span class="status '+statusClass(s)+'">'+esc(s)+'</span>';
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}catch(e){showToast("O navegador não permitiu salvar os dados desta demonstração.")}}
+function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
+function go(id){if(!PLAN[db.plan].features.includes(id)){showToast("Este módulo não faz parte do plano selecionado.");return}page=id;cart={};itemNotes={};orderNote="";render();window.scrollTo({top:0,behavior:"smooth"})}
+function setPlan(value){if(!PLAN[value])return;db.plan=value;if(!featureOn(page))page="dashboard";persist();render();showToast("Demonstração alterada para o plano "+PLAN[value].name+".")}
+function renderNav(){
+ const visible=NAV.filter(n=>!n.feature||featureOn(n.feature));
+ $("sideNav").innerHTML=visible.map(n=>'<button class="nav-btn '+(page===n.id?'active':'')+'" type="button" data-page="'+n.id+'"><span class="nav-ico">'+n.icon+'</span><span class="nav-label">'+n.label+'</span><span class="nav-dot"></span></button>').join("");
+}
+function setHeading(title,subtitle,eyebrow,actions=""){
+ $("topTitle").textContent=title;$("pageTitle").textContent=title;$("pageSubtitle").textContent=subtitle;$("pageEyebrow").textContent=eyebrow;$("headingActions").innerHTML=actions;
+}
+function metric(label,value,foot,icon){return '<article class="card kpi"><div class="kpi-top"><span>'+label+'</span><span class="kpi-ico">'+icon+'</span></div><div class="kpi-value">'+value+'</div><div class="kpi-foot">'+foot+'</div></article>'}
+function empty(title,copy){return '<div class="empty"><strong>'+title+'</strong>'+copy+'</div>'}
+function orderCard(o,showAdvance=true){
+ const items=o.items.map(i=>'<div class="order-item">'+i.qty+' × '+esc(i.name)+(i.note?'<small>↳ '+esc(i.note)+'</small>':'')+'</div>').join("");
+ const note=o.note?'<div class="note-box">Observação: '+esc(o.note)+'</div>':"";
+ const destination=o.channel==="Entrega"?'Entrega · '+esc(o.customer||"Cliente"):'Mesa '+o.table;
+ const next=o.channel==="Entrega"?({"Recebido":"Iniciar preparo","Em preparo":"Marcar pronto","Pronto":"Saiu para entrega","Saiu para entrega":"Confirmar entrega"}[o.status]||"Atualizar") : ({"Recebido":"Iniciar preparo","Em preparo":"Marcar pronto","Pronto":"Confirmar entrega"}[o.status]||"Atualizar");
+ return '<article class="card order-card"><div class="order-header"><div><h3>'+destination+'</h3><span class="muted tiny">Pedido #'+String(o.id).slice(-4)+' · '+dateTime(o.createdAt)+'</span></div>'+pill(o.status)+'</div><div class="order-items">'+items+'</div>'+note+'<div class="order-footer"><strong class="amount">'+money(orderTotal(o))+'</strong>'+(showAdvance&&o.status!=="Entregue"?'<button class="btn primary" type="button" data-action="advance" data-id="'+o.id+'">'+next+'</button>':(o.status==="Entregue"?'<span class="muted tiny">Aguardando fechamento no caixa</span>':''))+'</div></article>';
+}
+function renderDashboard(){
+ const open=activeOrders(),occupied=new Set(open.filter(o=>o.table).map(o=>o.table)).size;
+ const todayOrders=db.orders.filter(o=>dateKey(o.createdAt)===today()).length;
+ const avg=db.sales.length?db.sales.reduce((s,x)=>s+x.amount,0)/db.sales.length:0;
+ const recent=[...db.orders].sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
+ const upgrades=db.plan==="basico"?'<div class="upgrade"><div><h3>Precisa de mais controle?</h3><p>Experimente entregas, estoque e relatórios no Profissional.</p></div><button class="btn primary" data-action="try-plan" data-plan="profissional">Explorar Profissional ↗</button></div>':db.plan==="profissional"?'<div class="upgrade"><div><h3>Veja a operação completa.</h3><p>Adicione gestão de clientes, equipe e indicadores.</p></div><button class="btn primary" data-action="try-plan" data-plan="completo">Explorar Completo ↗</button></div>':db.plan==="completo"?'<div class="upgrade"><div><h3>Operação com necessidades específicas?</h3><p>Conheça a possibilidade de uma configuração sob medida.</p></div><button class="btn" data-action="try-plan" data-plan="personalizado">Explorar Personalizado ↗</button></div>':'<div class="upgrade"><div><h3>Ambiente Personalizado</h3><p>Todos os módulos estão liberados nesta experiência.</p></div><span class="tag">Todos os módulos</span></div>';
+ const quick='<div class="quick-grid"><button class="quick-action" data-page="salao"><span class="quick-ico">▦</span><b>Abrir salão</b><span>Ver mesas e iniciar pedido</span></button><button class="quick-action" data-page="cozinha"><span class="quick-ico">♨</span><b>Acompanhar cozinha</b><span>Ver fila de preparo</span></button><button class="quick-action" data-page="caixa"><span class="quick-ico">▣</span><b>Acessar caixa</b><span>Conferir contas abertas</span></button></div>';
+ return metric("Vendas registradas hoje",money(isPaidToday()),"Valores ilustrativos de demonstração","R$")+metric("Pedidos de hoje",todayOrders,"Pedidos criados neste ambiente","≡")+metric("Mesas ocupadas",occupied+" / "+db.tables,"Mesas com pedidos em aberto","▦")+metric("Ticket médio",money(avg),"Média das vendas de exemplo","↗")+
+ '<div class="grid panel-grid"><article class="card"><div class="card-head"><h2>Movimentação recente</h2><span class="tag">Ao vivo na demo</span></div>'+(recent.length?'<div class="list">'+recent.map(o=>'<div class="list-row"><div class="row-main"><strong>'+(o.channel==="Entrega"?"Entrega · "+esc(o.customer):"Mesa "+o.table)+'</strong><small>Pedido #'+String(o.id).slice(-4)+' · '+dateTime(o.createdAt)+'</small></div><div style="text-align:right">'+pill(o.status)+'<div class="amount" style="margin-top:5px">'+money(orderTotal(o))+'</div></div></div>').join("")+'</div>':empty("Nenhum pedido ainda","Abra uma mesa para começar."))+'</article><article class="card"><div class="card-head"><h2>Acesso rápido</h2><span class="muted tiny">Atalhos</span></div>'+quick+'</article></div>'+upgrades;
+}
+function renderSalon(){
+ let html='<div class="grid table-grid">';
+ for(let t=1;t<=db.tables;t++){
+  const orders=ordersForTable(t),sum=orders.reduce((s,o)=>s+orderTotal(o),0),last=orders[orders.length-1];
+  html+='<article class="card table-card '+(orders.length?'occupied':'')+'" data-action="open-table" data-table="'+t+'"><div class="table-top"><span class="table-number">Mesa '+String(t).padStart(2,"0")+'</span>'+(orders.length?pill(last.status):'<span class="tag">Livre</span>')+'</div><div class="table-total">'+money(sum)+'</div><p>'+(orders.length?orders.length+' pedido(s) em aberto':'Pronta para receber')+'</p><div class="card-actions"><button class="btn '+(orders.length?'primary':'')+'" data-action="open-table" data-table="'+t+'">'+(orders.length?'Adicionar pedido':'Abrir mesa')+'</button></div></article>';
+ }
+ html+='</div><div class="upgrade"><div><h3>Atendimento organizado por mesa</h3><p>Adicione observações aos itens e ao pedido antes de enviar para a cozinha.</p></div><span class="tag">Salão</span></div>';
+ return html;
+}
+function renderKitchen(){
+ const orders=activeOrders().filter(o=>o.status!=="Entregue").sort((a,b)=>a.createdAt-b.createdAt);
+ return orders.length?'<div class="grid three-col">'+orders.map(o=>orderCard(o,true)).join("")+'</div>':empty("Cozinha tranquila","Quando novos pedidos forem enviados, eles aparecerão aqui.");
+}
+function renderCash(){
+ const tables=[];
+ for(let t=1;t<=db.tables;t++){const orders=ordersForTable(t);if(orders.length)tables.push({table:t,orders,total:orders.reduce((s,o)=>s+orderTotal(o),0)})}
+ const deliveries=activeOrders().filter(o=>o.channel==="Entrega");
+ let html='<div class="grid two-col"><article class="card"><div class="card-head"><h2>Contas por mesa</h2><span class="tag">'+tables.length+' abertas</span></div>';
+ html+=tables.length?tables.map(g=>'<div class="list-row"><div class="row-main"><strong>Mesa '+g.table+'</strong><small>'+g.orders.length+' pedido(s) · '+g.orders.map(o=>o.status).join(", ")+'</small><div class="amount" style="margin-top:6px">'+money(g.total)+'</div></div><button class="btn primary" data-action="pay-table" data-table="'+g.table+'" '+(g.orders.some(o=>o.status!=="Entregue")?'disabled title="Aguarde todos os itens serem entregues"':'')+'>Receber</button></div>').join(""):empty("Nenhuma conta aberta","Os pedidos das mesas serão agrupados aqui.");
+ html+='</article><article class="card"><div class="card-head"><h2>Pedidos de entrega</h2><span class="tag">'+deliveries.length+' em aberto</span></div>';
+ html+=deliveries.length?deliveries.map(o=>'<div class="list-row"><div class="row-main"><strong>'+esc(o.customer||"Cliente")+'</strong><small>'+pill(o.status)+' · '+esc(o.address||"Endereço não informado")+'</small><div class="amount" style="margin-top:6px">'+money(orderTotal(o))+'</div></div><button class="btn primary" data-action="pay-order" data-id="'+o.id+'" '+(o.status!=="Entregue"?'disabled title="Confirme a entrega antes de receber"':'')+'>Receber</button></div>').join(""):empty("Sem entregas pendentes","As contas de delivery aparecerão aqui.");
+ html+='</article></div><article class="card" style="margin-top:14px"><div class="card-head"><h2>Vendas registradas na demonstração</h2><strong class="amount">'+money(db.sales.reduce((s,x)=>s+x.amount,0))+'</strong></div><p class="muted tiny">Este total inclui dados fictícios iniciais e pagamentos realizados durante o teste.</p></article>';
+ return html;
+}
+function renderMenu(){
+ return '<div class="grid panel-grid"><article class="card"><div class="card-head"><h2>Cardápio atual</h2><span class="tag">'+db.products.length+' itens</span></div><div class="grid product-grid">'+db.products.map(p=>'<div class="card product-card soft"><div class="product-symbol">'+p.emoji+'</div><h3>'+esc(p.name)+'</h3><div class="product-price">'+money(p.price)+'</div><p>Disponível no cardápio demonstrativo</p></div>').join("")+'</div></article><article class="card"><div class="card-head"><h2>Novo produto</h2><span class="muted tiny">Cadastro local</span></div><form class="form-card" data-form="product"><div class="field"><label for="productName">Nome do produto</label><input id="productName" name="name" required maxlength="60" placeholder="Ex.: Combo da casa"></div><div class="form-grid"><div class="field"><label for="productPrice">Preço (R$)</label><input id="productPrice" name="price" type="number" min=".01" step=".01" required placeholder="29,90"></div><div class="field"><label for="productStock">Estoque inicial</label><input id="productStock" name="stock" type="number" min="0" step="1" value="10" required></div></div><button class="btn primary" type="submit">Adicionar produto</button></form><div class="divider"></div><p class="muted tiny">O cardápio desta demonstração não está publicado em um QR Code real.</p></article></div>';
+}
+function renderOrder(){
+ const items=db.products.map(p=>{
+  const qty=cart[p.id]||0;
+  return '<div class="order-product"><div><h3>'+p.emoji+' '+esc(p.name)+'</h3><p>'+money(p.price)+'</p></div><div class="quantity"><button class="btn" data-action="qty" data-id="'+p.id+'" data-delta="-1" aria-label="Diminuir">−</button><strong>'+qty+'</strong><button class="btn" data-action="qty" data-id="'+p.id+'" data-delta="1" aria-label="Aumentar">+</button></div>'+(qty?'<div class="field item-note"><label>Observação deste item</label><input data-note="'+p.id+'" maxlength="180" value="'+esc(itemNotes[p.id]||"")+'" placeholder="Ex.: sem cebola, molho à parte"></div>':"")+'</div>';
+ }).join("");
+ const total=db.products.reduce((s,p)=>s+p.price*(cart[p.id]||0),0);
+ return '<div class="grid panel-grid"><article class="card"><div class="card-head"><h2>Adicionar itens</h2><span class="tag">Mesa '+currentTable+'</span></div>'+items+'<div class="field" style="margin-top:15px"><label for="orderNote">Observação geral do pedido</label><textarea id="orderNote" maxlength="500" placeholder="Ex.: entregar todos os itens juntos">'+esc(orderNote)+'</textarea></div></article><article class="card"><div class="card-head"><h2>Resumo do pedido</h2><span class="muted tiny">Conferência</span></div><div class="list">'+db.products.filter(p=>(cart[p.id]||0)>0).map(p=>'<div class="list-row"><div class="row-main"><strong>'+cart[p.id]+' × '+esc(p.name)+'</strong></div><span class="amount">'+money(p.price*cart[p.id])+'</span></div>').join("")+'</div><div class="divider"></div><div class="list-row"><strong>Total</strong><strong class="amount" style="font-size:18px;color:var(--mint)">'+money(total)+'</strong></div><div class="form-actions"><button class="btn" data-action="cancel-order">Cancelar</button><button class="btn primary" data-action="send-order" '+(total<=0?'disabled':'')+'>Enviar para cozinha →</button></div><p class="muted tiny">O pedido aparecerá no painel da cozinha desta demonstração.</p></article></div>';
+}
+function renderDeliveries(){
+ const orders=activeOrders().filter(o=>o.channel==="Entrega").sort((a,b)=>b.createdAt-a.createdAt);
+ return '<div class="grid panel-grid"><article class="card"><div class="card-head"><h2>Nova entrega</h2><span class="tag">Pedido externo</span></div><form class="form-card" data-form="delivery"><div class="field"><label>Nome do cliente</label><input name="customer" maxlength="70" required placeholder="Nome de quem vai receber"></div><div class="field"><label>Endereço de entrega</label><input name="address" maxlength="150" required placeholder="Rua, número e complemento"></div><div class="form-grid"><div class="field"><label>Produto</label><select name="product" required>'+db.products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · '+money(p.price)+'</option>').join("")+'</select></div><div class="field"><label>Quantidade</label><input name="qty" type="number" min="1" max="30" value="1" required></div></div><div class="field"><label>Observação</label><textarea name="note" maxlength="350" placeholder="Referência, ponto de entrega, instruções..."></textarea></div><button class="btn primary" type="submit">Criar pedido de entrega</button></form></article><article class="card"><div class="card-head"><h2>Fluxo de entrega</h2></div><div class="list">'+["Recebido","Em preparo","Pronto","Saiu para entrega","Entregue"].map((s,i)=>'<div class="list-row"><div class="row-main"><strong>'+(i+1)+". "+s+'</strong><small>'+["Pedido registrado","Cozinha preparando","Aguardando retirada","A caminho do cliente","Entrega concluída"][i]+'</small></div><span class="tag">0'+(i+1)+'</span></div>').join("")+'</div></article></div><div class="card" style="margin-top:14px"><div class="card-head"><h2>Acompanhamento</h2><span class="tag">'+orders.length+' pedidos ativos</span></div>'+(orders.length?'<div class="grid two-col">'+orders.map(o=>orderCard(o,true)).join("")+'</div>':empty("Nenhuma entrega ativa","Crie um pedido de entrega para testar o fluxo."))+'</div>';
+}
+function renderStock(){
+ const low=db.products.filter(p=>p.stock<=8);
+ return '<div class="grid three-col">'+metric("Produtos cadastrados",db.products.length,"Itens no cardápio","☷")+metric("Estoque baixo",low.length,"Atenção para reposição","!")+metric("Unidades disponíveis",db.products.reduce((s,p)=>s+p.stock,0),"Soma do estoque demonstrativo","▤")+'</div><article class="card" style="margin-top:14px"><div class="card-head"><h2>Controle de estoque</h2><span class="muted tiny">Dados fictícios</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Produto</th><th>Disponível</th><th>Nível</th><th>Ação</th></tr></thead><tbody>'+db.products.map(p=>'<tr><td><strong>'+p.emoji+' '+esc(p.name)+'</strong></td><td>'+p.stock+' un.</td><td>'+(p.stock<=8?'<span class="stock-low">Estoque baixo</span>':'<span class="stock-good">Normal</span>')+'</td><td><button class="btn" data-action="restock" data-id="'+p.id+'">Repor +5</button></td></tr>').join("")+'</tbody></table></div></article>';
+}
+function renderReports(){
+ const days=Array.from({length:7},(_,i)=>daysAgo(6-i));
+ const vals=days.map(d=>db.sales.filter(s=>s.date===d).reduce((sum,s)=>sum+s.amount,0));
+ const max=Math.max(...vals,1);
+ const revenue=db.sales.reduce((s,x)=>s+x.amount,0);
+ const count=db.sales.length;
+ const byChannel=["Salão","Entrega"].map(ch=>({name:ch,value:db.sales.filter(s=>s.channel===ch).reduce((s,x)=>s+x.amount,0)}));
+ return '<div class="grid three-col">'+metric("Faturamento registrado",money(revenue),"Vendas de exemplo e testes","R$")+metric("Vendas registradas",count,"Lançamentos de venda","▣")+metric("Ticket médio",money(count?revenue/count:0),"Valor médio por venda","↗")+'</div><div class="grid panel-grid" style="margin-top:14px"><article class="card"><div class="card-head"><h2>Vendas nos últimos 7 dias</h2><span class="tag">Visão demonstrativa</span></div><div class="bar-chart">'+vals.map((v,i)=>'<div class="bar-col"><b>'+money(v).replace(",00","")+'</b><i style="height:'+Math.max(4,(v/max)*100)+'%"></i><span>'+shortDate(days[i])+'</span></div>').join("")+'</div></article><article class="card"><div class="card-head"><h2>Vendas por canal</h2></div>'+byChannel.map(x=>'<div class="list-row"><div class="row-main"><strong>'+x.name+'</strong><small>'+money(x.value)+'</small></div><strong class="amount">'+(revenue?Math.round(x.value/revenue*100):0)+'%</strong></div><div class="progress"><span style="width:'+(revenue?x.value/revenue*100:0)+'%"></span></div>').join('<div style="height:12px"></div>')+'</article></div><p class="muted tiny" style="margin:13px 2px">Os valores do gráfico começam com dados fictícios para que você consiga visualizar o relatório. As novas vendas realizadas no caixa também entram nos indicadores.</p>';
+}
+function renderCustomers(){
+ return '<div class="grid panel-grid"><article class="card"><div class="card-head"><h2>Base de clientes</h2><span class="tag">'+db.customers.length+' cadastros</span></div>'+(db.customers.length?'<div class="list">'+db.customers.map(c=>'<div class="list-row"><div class="row-main"><strong>'+esc(c.name)+'</strong><small>'+esc(c.phone||"Telefone não informado")+' · '+c.orders+' pedidos</small></div><span class="tag">Cliente</span></div>').join("")+'</div>':empty("Nenhum cliente cadastrado","Adicione um cliente para iniciar sua base."))+'</article><article class="card"><div class="card-head"><h2>Adicionar cliente</h2></div><form class="form-card" data-form="customer"><div class="field"><label>Nome</label><input name="name" required maxlength="70" placeholder="Nome completo"></div><div class="field"><label>Telefone</label><input name="phone" maxlength="25" placeholder="(00) 00000-0000"></div><button class="btn primary">Salvar cliente</button></form><p class="muted tiny" style="margin-top:13px">Cadastro demonstrativo, armazenado apenas neste navegador.</p></article></div>';
+}
+function renderTeam(){
+ return '<div class="grid panel-grid"><article class="card"><div class="card-head"><h2>Equipe cadastrada</h2><span class="tag">'+db.team.length+' perfis</span></div><div class="list">'+db.team.map((p,i)=>'<div class="list-row"><div class="row-main"><strong>'+esc(p.name)+'</strong><small>'+esc(p.role)+'</small></div><span class="tag">Perfil '+String(i+1).padStart(2,"0")+'</span></div>').join("")+'</div><div class="divider"></div><p class="muted tiny">Os perfis são ilustrativos. Esta demonstração não possui autenticação nem controle real de permissões.</p></article><article class="card"><div class="card-head"><h2>Adicionar integrante</h2></div><form class="form-card" data-form="team"><div class="field"><label>Nome</label><input name="name" required maxlength="60" placeholder="Nome do integrante"></div><div class="field"><label>Função</label><select name="role"><option>Atendimento</option><option>Cozinha</option><option>Caixa</option><option>Gerência</option></select></div><button class="btn primary">Adicionar à equipe</button></form></article></div>';
+}
+function renderIndicators(){
+ const revenue=db.sales.reduce((s,x)=>s+x.amount,0),expenses=db.expenses.reduce((s,x)=>s+x.amount,0),result=revenue-expenses;
+ return '<div class="grid three-col">'+metric("Receita registrada",money(revenue),"Total das vendas demonstrativas","↗")+metric("Despesas lançadas",money(expenses),"Custos cadastrados para teste","↘")+metric("Resultado ilustrativo",money(result),"Receita menos despesas cadastradas","=")+'</div><div class="grid panel-grid" style="margin-top:14px"><article class="card"><div class="card-head"><h2>Lançamentos de despesas</h2><span class="tag">'+db.expenses.length+' registros</span></div><div class="list">'+db.expenses.map(e=>'<div class="list-row"><div class="row-main"><strong>'+esc(e.name)+'</strong><small>'+shortDate(e.date)+'</small></div><strong class="amount">'+money(e.amount)+'</strong></div>').join("")+'</div></article><article class="card"><div class="card-head"><h2>Adicionar despesa</h2></div><form class="form-card" data-form="expense"><div class="field"><label>Descrição</label><input name="name" required maxlength="60" placeholder="Ex.: compra de ingredientes"></div><div class="field"><label>Valor (R$)</label><input name="amount" type="number" min=".01" step=".01" required placeholder="100,00"></div><button class="btn primary">Registrar despesa</button></form></article></div><p class="muted tiny" style="margin-top:13px">Este painel é apenas demonstrativo; não substitui controle contábil ou financeiro integrado.</p>';
+}
+function render(){
+ renderNav();
+ $("planSelect").value=db.plan;
+ const meta={
+  dashboard:["Visão geral","Acompanhe o movimento e os principais números da operação.","PAINEL DO RESTAURANTE",""],
+  salao:["Salão e mesas","Visualize a ocupação e abra pedidos por mesa.","ATENDIMENTO","<button class='btn primary' data-action='open-table' data-table='1'>+ Novo pedido</button>"],
+  cozinha:["Cozinha","Acompanhe os pedidos e avance cada etapa do preparo.","PRODUÇÃO",""],
+  caixa:["Caixa","Confira contas, valide entregas e registre pagamentos.","FECHAMENTO",""],
+  cardapio:["Cardápio","Organize os produtos e os preços exibidos na demonstração.","PRODUTOS",""],
+  order:["Novo pedido","Escolha os itens, registre observações e envie para a cozinha.","LANÇAMENTO DE PEDIDO",""],
+  entregas:["Entregas","Registre pedidos externos e acompanhe o andamento até a entrega.","OPERAÇÃO DE DELIVERY",""],
+  estoque:["Estoque","Acompanhe quantidades e identifique itens que precisam de reposição.","CONTROLE DE INSUMOS",""],
+  relatorios:["Relatórios","Observe vendas, ticket médio e desempenho por canal.","ANÁLISE DA OPERAÇÃO",""],
+  clientes:["Clientes","Consulte e amplie a base de clientes do estabelecimento.","RELACIONAMENTO",""],
+  equipe:["Equipe","Visualize os perfis ilustrativos da operação.","GESTÃO DE ACESSOS",""],
+  indicadores:["Indicadores","Acompanhe receitas, despesas e resultado demonstrativo.","VISÃO GERENCIAL",""]
+ };
+ const m=meta[page]||meta.dashboard;
+ setHeading(...m);
+ const views={dashboard:renderDashboard,salao:renderSalon,cozinha:renderKitchen,caixa:renderCash,cardapio:renderMenu,order:renderOrder,entregas:renderDeliveries,estoque:renderStock,relatorios:renderReports,clientes:renderCustomers,equipe:renderTeam,indicadores:renderIndicators};
+ $("pageContent").innerHTML=(views[page]||renderDashboard)();
+}
+function openTable(t){currentTable=Number(t);cart={};itemNotes={};orderNote="";page="order";render();window.scrollTo({top:0,behavior:"smooth"})}
+function changeQty(id,delta){const p=db.products.find(x=>x.id===Number(id));if(!p)return;cart[id]=Math.max(0,(cart[id]||0)+delta);if(!cart[id])delete cart[id];render()}
+function sendSalonOrder(){
+ const items=db.products.filter(p=>(cart[p.id]||0)>0).map(p=>({id:p.id,name:p.name,price:p.price,qty:cart[p.id],note:itemNotes[p.id]||""}));
+ if(!items.length){showToast("Adicione pelo menos um item ao pedido.");return}
+ for(const i of items){const p=db.products.find(x=>x.id===i.id);if(p.stock<i.qty){showToast("Estoque demonstrativo insuficiente para "+p.name+".");return}}
+ items.forEach(i=>{const p=db.products.find(x=>x.id===i.id);p.stock-=i.qty});
+ db.orders.push({id:Date.now(),table:currentTable,channel:"Salão",customer:"",address:"",items,note:orderNote,status:"Recebido",paid:false,createdAt:Date.now()});
+ persist();cart={};itemNotes={};orderNote="";page="salao";render();showToast("Pedido enviado para a cozinha.");
+}
+function advanceOrder(id){
+ const o=db.orders.find(x=>String(x.id)===String(id));if(!o)return;
+ const flow=o.channel==="Entrega"?["Recebido","Em preparo","Pronto","Saiu para entrega","Entregue"]:["Recebido","Em preparo","Pronto","Entregue"];
+ const idx=flow.indexOf(o.status);if(idx<0||idx>=flow.length-1)return;o.status=flow[idx+1];persist();render();showToast("Pedido atualizado: "+o.status+".");
+}
+function addSale(orders){
+ const amount=orders.reduce((s,o)=>s+orderTotal(o),0);
+ orders.forEach(o=>{o.paid=true;o.paidAt=Date.now()});
+ db.sales.push({id:Date.now(),date:today(),amount,channel:orders.some(o=>o.channel==="Entrega")?"Entrega":"Salão"});
+}
+function payTable(t){
+ const orders=ordersForTable(t);if(!orders.length)return;
+ if(orders.some(o=>o.status!=="Entregue")){showToast("Entregue todos os itens antes de fechar a conta.");return}
+ addSale(orders);persist();render();showToast("Conta da mesa "+t+" recebida na demonstração.");
+}
+function payOrder(id){
+ const o=db.orders.find(x=>String(x.id)===String(id)&&!x.paid);if(!o)return;
+ if(o.status!=="Entregue"){showToast("Confirme a entrega antes de fechar a conta.");return}
+ addSale([o]);persist();render();showToast("Pagamento registrado na demonstração.");
+}
+function resetDemo(){
+ if(!confirm("Restaurar os dados fictícios iniciais? Isso apaga as alterações feitas nesta demonstração neste navegador."))return;
+ db=seed();page="dashboard";cart={};itemNotes={};orderNote="";persist();render();showToast("Demonstração restaurada.");
+}
+document.addEventListener("click",e=>{
+ const nav=e.target.closest("[data-page]");if(nav){go(nav.dataset.page);return}
+ const el=e.target.closest("[data-action]");if(!el)return;
+ const a=el.dataset.action;
+ if(a==="home"){page="dashboard";render();return}
+ if(a==="try-plan"){setPlan(el.dataset.plan);return}
+ if(a==="open-table"){openTable(el.dataset.table);return}
+ if(a==="qty"){changeQty(el.dataset.id,Number(el.dataset.delta));return}
+ if(a==="send-order"){sendSalonOrder();return}
+ if(a==="cancel-order"){page="salao";cart={};render();return}
+ if(a==="advance"){advanceOrder(el.dataset.id);return}
+ if(a==="pay-table"){payTable(el.dataset.table);return}
+ if(a==="pay-order"){payOrder(el.dataset.id);return}
+ if(a==="restock"){const p=db.products.find(x=>x.id===Number(el.dataset.id));if(p){p.stock+=5;persist();render();showToast("Estoque de "+p.name+" atualizado.")}return}
+ if(a==="reset"){resetDemo();return}
+});
+document.addEventListener("input",e=>{
+ if(e.target.id==="orderNote")orderNote=e.target.value;
+ if(e.target.dataset.note)itemNotes[e.target.dataset.note]=e.target.value;
+});
+document.addEventListener("change",e=>{if(e.target.id==="planSelect")setPlan(e.target.value)});
+document.addEventListener("submit",e=>{
+ const form=e.target.closest("form[data-form]");if(!form)return;e.preventDefault();const d=new FormData(form);
+ if(form.dataset.form==="product"){
+  const name=String(d.get("name")||"").trim(),price=Number(d.get("price")),stock=Number(d.get("stock"));
+  if(!name||price<=0||stock<0){showToast("Confira os dados do produto.");return}
+  db.products.push({id:Date.now(),name,price,stock,emoji:PRODUCT_EMOJI[db.products.length%PRODUCT_EMOJI.length]});persist();render();showToast("Produto adicionado ao cardápio.");
+ }
+ if(form.dataset.form==="delivery"){
+  const product=db.products.find(p=>p.id===Number(d.get("product"))),qty=Number(d.get("qty"));
+  if(!product||qty<1||product.stock<qty){showToast("Produto indisponível ou estoque insuficiente.");return}
+  product.stock-=qty;
+  const customer=String(d.get("customer")).trim(),address=String(d.get("address")).trim();
+  db.orders.push({id:Date.now(),table:null,channel:"Entrega",customer,address,items:[{id:product.id,name:product.name,price:product.price,qty,note:""}],note:String(d.get("note")||""),status:"Recebido",paid:false,createdAt:Date.now()});
+  if(!db.customers.some(c=>c.name.toLowerCase()===customer.toLowerCase()))db.customers.push({id:Date.now()+1,name:customer,phone:"",orders:1});
+  persist();render();showToast("Pedido de entrega criado e enviado para a cozinha.");
+ }
+ if(form.dataset.form==="customer"){
+  const name=String(d.get("name")).trim();if(!name)return;
+  db.customers.push({id:Date.now(),name,phone:String(d.get("phone")||""),orders:0});persist();render();showToast("Cliente adicionado à demonstração.");
+ }
+ if(form.dataset.form==="team"){
+  db.team.push({id:Date.now(),name:String(d.get("name")).trim(),role:String(d.get("role"))});persist();render();showToast("Integrante adicionado à demonstração.");
+ }
+ if(form.dataset.form==="expense"){
+  const amount=Number(d.get("amount")),name=String(d.get("name")).trim();if(!name||amount<=0){showToast("Informe uma descrição e um valor válido.");return}
+  db.expenses.push({id:Date.now(),name,amount,date:today()});persist();render();showToast("Despesa registrada na demonstração.");
+ }
+});
+render();
+</script>
+</body>
+</html>
