@@ -1,0 +1,109 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function memberPath(restaurantId) {
+      return /databases/$(database)/documents/restaurants/$(restaurantId)/members/$(request.auth.uid);
+    }
+
+    function isMember(restaurantId) {
+      return signedIn()
+        && exists(memberPath(restaurantId))
+        && get(memberPath(restaurantId)).data.active == true;
+    }
+
+    function memberRole(restaurantId) {
+      return get(memberPath(restaurantId)).data.role;
+    }
+
+    function hasRole(restaurantId, allowedRoles) {
+      return isMember(restaurantId) && memberRole(restaurantId) in allowedRoles;
+    }
+
+    function isManager(restaurantId) {
+      return hasRole(restaurantId, ['owner', 'manager']);
+    }
+
+    match /restaurants/{restaurantId} {
+      allow get: if isMember(restaurantId);
+      allow list, create, update, delete: if false;
+
+      match /members/{userId} {
+        allow get: if isMember(restaurantId)
+          && (request.auth.uid == userId || isManager(restaurantId));
+        allow list: if isManager(restaurantId);
+        allow create, update, delete: if false;
+      }
+
+      match /products/{productId} {
+        allow read: if isMember(restaurantId);
+        allow create, update, delete: if isManager(restaurantId);
+      }
+
+      match /categories/{categoryId} {
+        allow read: if isMember(restaurantId);
+        allow create, update, delete: if isManager(restaurantId);
+      }
+
+      match /tables/{tableId} {
+        allow read: if isMember(restaurantId);
+        allow create, update, delete: if hasRole(restaurantId, ['owner', 'manager', 'waiter']);
+      }
+
+      match /orders/{orderId} {
+        allow read: if isMember(restaurantId);
+        allow create, update, delete: if false;
+      }
+
+      match /customers/{customerId} {
+        allow read: if hasRole(restaurantId, ['owner', 'manager', 'cashier']);
+        allow create, update: if hasRole(restaurantId, ['owner', 'manager', 'cashier']);
+        allow delete: if isManager(restaurantId);
+      }
+
+      match /settings/{settingId} {
+        allow read: if isMember(restaurantId);
+        allow create, update, delete: if isManager(restaurantId);
+      }
+
+      match /cashSessions/{sessionId} {
+        allow read: if hasRole(restaurantId, ['owner', 'manager', 'cashier']);
+        allow write: if false;
+      }
+
+      match /inventoryMovements/{movementId} {
+        allow read: if isManager(restaurantId);
+        allow write: if false;
+      }
+
+      match /auditLogs/{logId} {
+        allow read: if isManager(restaurantId);
+        allow write: if false;
+      }
+
+      match /{document=**} {
+        allow read, write: if false;
+      }
+    }
+
+    match /publicMenus/{slug} {
+      allow get: if resource.data.isPublished == true;
+      allow list, create, update, delete: if false;
+
+      match /products/{productId} {
+        allow read: if get(
+          /databases/$(database)/documents/publicMenus/$(slug)
+        ).data.isPublished == true;
+        allow write: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
