@@ -1,10 +1,9 @@
-// Copie os valores do app Web no Firebase Console.
-// Estes dados identificam o app; não coloque service account ou segredos aqui.
+// Configuração pública do app Web Firebase. Não inserir segredos.
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyCmSyCNSMphdnECdlJAmnOWZZ8YehGOIIU",
+  authDomain: "mesaflow-83d83.firebaseapp.com",
+  projectId: "mesaflow-83d83",
+  appId: "1:263716075086:web:81997ff5bbda02bad3351f"
 };
 
 // Cadastre o domínio do site no App Check e informe a chave reCAPTCHA v3.
