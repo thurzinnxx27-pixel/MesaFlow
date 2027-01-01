@@ -1,12 +1,13 @@
 "use strict";
 
-const admin = require("firebase-admin");
+const { initializeApp } = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 
-admin.initializeApp();
+initializeApp();
 
-const db = admin.firestore();
-const FieldValue = admin.firestore.FieldValue;
+const db = getFirestore();
 
 const REGION = "southamerica-east1";
 const MAX_PUBLIC_PRODUCTS = 200;
@@ -78,7 +79,7 @@ exports.createRestaurant = onCall(
     const name = requiredText(data.name, "Nome do restaurante", 100);
     const ownerUid = requiredText(data.ownerUid, "Usuário responsável", 128);
     try {
-      await admin.auth().getUser(ownerUid);
+      await getAuth().getUser(ownerUid);
     } catch (error) {
       fail("not-found", "O usuário responsável ainda não existe no Firebase Authentication.");
     }
