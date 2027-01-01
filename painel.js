@@ -11,7 +11,7 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
 const roleNames = { owner:"Proprietário", manager:"Gerente", waiter:"Garçom", kitchen:"Cozinha", cashier:"Caixa", driver:"Entregador" };
 const statusNames = { received:"Recebido", preparing:"Em preparo", ready:"Pronto", out_for_delivery:"Saiu para entrega", delivered:"Entregue", cancelled:"Cancelado" };
 let app, auth, db, functions, currentUser, currentRestaurantId, currentMembership, isPlatformAdmin=false;
-let stopProducts=null, stopOrders=null, currentProducts=[];
+let stopProducts=null, stopOrders=null, stopContacts=null, currentProducts=[], currentOrders=[], orderContacts={};
 
 function notice(message,kind="info"){
  const el=$("#globalNotice");el.hidden=!message;el.className="note "+kind;el.textContent=message;
@@ -32,6 +32,7 @@ function requireConfig(){
 function clearListeners(){
  if(stopProducts){stopProducts();stopProducts=null;}
  if(stopOrders){stopOrders();stopOrders=null;}
+ if(stopContacts){stopContacts();stopContacts=null;}
 }
 function renderProducts(){
  $("#productCount").textContent=currentProducts.length+" produtos";
@@ -76,6 +77,7 @@ function renderOrders(orders){
  }
  $("#orderList").innerHTML=orders.map((order)=>{
   const customer=order.customer||{};
+  const contact=orderContacts[order.id]||{};
   const lines=(order.items||[]).map((item)=>{
    return '<div class="order-item"><span>'+(Number(item.quantity)||0)+' × '+escapeHtml(item.name)+(item.note?" · "+escapeHtml(item.note):"")+'</span><strong>'+money(item.lineTotalCents)+'</strong></div>';
   }).join("");
@@ -98,8 +100,15 @@ function attachWorkspaceListeners(){
    .sort((a,b)=>(a.category||"").localeCompare(b.category||"","pt-BR")||(a.name||"").localeCompare(b.name||"","pt-BR"));
   renderProducts();$("#connectionStatus").textContent="Conectado";$("#connectionStatus").style.color="var(--mint)";
  },(error)=>notice("Erro ao carregar produtos: "+error.message,"error"));
+ if(["owner","manager","driver"].includes(currentMembership?.role)){
+  stopContacts=onSnapshot(collection(db,"restaurants",currentRestaurantId,"orderContacts"),(snapshot)=>{
+   orderContacts=Object.fromEntries(snapshot.docs.map((item)=>[item.id,item.data()]));
+   renderOrders(currentOrders);
+  },(error)=>notice("Erro ao carregar dados privados de entrega: "+error.message,"error"));
+ } else { orderContacts={}; }
  stopOrders=onSnapshot(query(collection(db,"restaurants",currentRestaurantId,"orders"),orderBy("createdAt","desc")),(snapshot)=>{
-  renderOrders(snapshot.docs.map((item)=>({id:item.id,...item.data()})));
+  currentOrders=snapshot.docs.map((item)=>({id:item.id,...item.data()}));
+  renderOrders(currentOrders);
   $("#connectionStatus").textContent="Pedidos sincronizados";$("#connectionStatus").style.color="var(--mint)";
  },(error)=>notice("Erro ao carregar pedidos: "+error.message,"error"));
 }
