@@ -7,10 +7,11 @@ O repositório agora contém regras e funções de backend, mas **não está con
 1. Abra https://console.firebase.google.com/.
 2. Crie um projeto exclusivo para MesaFlow, sem reutilizar projetos de outras aplicações.
 3. Registre um aplicativo Web nas configurações do projeto.
-4. Habilite Authentication por e-mail e senha.
+4. Habilite Authentication por e-mail e senha e adicione `thurzinnxx27-pixel.github.io` aos domínios autorizados do Authentication.
 5. Crie o banco Cloud Firestore em modo de produção.
 6. Escolha `southamerica-east1` (São Paulo) para o Firestore, alinhada à região das funções. A localização do banco não pode ser trocada depois da criação.
-7. Ative App Check para o aplicativo Web e configure reCAPTCHA v3 antes de liberar as funções. Copie apiKey, authDomain, projectId e appId para firebase-config.js e informe a chave pública do reCAPTCHA v3 em appCheckSiteKey.
+7. Ative App Check para o aplicativo Web, registre o domínio `thurzinnxx27-pixel.github.io` e configure reCAPTCHA v3 antes de liberar as funções. Em desenvolvimento local, adicione também `localhost` aos domínios de teste.
+8. Copie apiKey, authDomain, projectId e appId para firebase-config.js e informe a chave pública do reCAPTCHA v3 em appCheckSiteKey. Não coloque a chave secreta do reCAPTCHA no frontend.
 
 Não habilite leitura ou gravação pública no Firestore.
 
