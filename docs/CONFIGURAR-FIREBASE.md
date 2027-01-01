@@ -10,7 +10,7 @@ O repositório agora contém regras e funções de backend, mas **não está con
 4. Habilite Authentication por e-mail e senha.
 5. Crie o banco Cloud Firestore em modo de produção.
 6. Escolha a região do banco com cuidado: a localização do Firestore não pode ser trocada depois da criação.
-7. Ative App Check para o aplicativo Web e configure reCAPTCHA v3 antes de liberar as funções.
+7. Ative App Check para o aplicativo Web e configure reCAPTCHA v3 antes de liberar as funções. Copie apiKey, authDomain, projectId e appId para firebase-config.js e informe a chave pública do reCAPTCHA v3 em appCheckSiteKey.
 
 Não habilite leitura ou gravação pública no Firestore.
 
@@ -18,7 +18,7 @@ Não habilite leitura ou gravação pública no Firestore.
 
 1. Copie .firebaserc.example para .firebaserc.
 2. Substitua SUBSTITUA_PELO_PROJECT_ID pelo ID do projeto recém-criado.
-3. Instale Node.js 22 e o Firebase CLI.
+3. Instale Node.js 22 e o Firebase CLI. O runtime Node.js 22 está configurado no repositório; confirme a compatibilidade atual no dia da implantação e atualize quando a documentação do Firebase liberar o runtime sucessor.
 4. Na raiz do repositório, execute npm install -g firebase-tools.
 5. Entre na conta com firebase login.
 6. Na pasta functions, execute npm install.
@@ -45,7 +45,7 @@ O plano Blaze não significa custo fixo zero garantido. Há quotas sem custo, ma
 
 ## 4. Configuração do aplicativo Web
 
-A configuração web do Firebase (apiKey, authDomain, projectId, appId) identifica o aplicativo e pode estar no frontend. Ela não substitui regras de segurança. Nunca publicar:
+A página cardapio.html usa o SDK modular Firebase JavaScript 13.5.1 via CDN. A configuração web do Firebase (apiKey, authDomain, projectId, appId) identifica o aplicativo e pode estar no frontend. Ela não substitui regras de segurança. Nunca publicar:
 - Chave privada de service account.
 - Arquivo JSON de service account.
 - Senhas ou tokens administrativos.
