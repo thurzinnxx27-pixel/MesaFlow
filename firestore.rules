@@ -127,13 +127,47 @@ service cloud.firestore {
 
     match /publicMenus/{slug} {
       allow get: if resource.data.isPublished == true;
-      allow list, create, update, delete: if false;
+      allow list: if false;
+      allow create: if isManager(request.resource.data.restaurantId)
+        && request.resource.data.keys().hasOnly([
+          'slug', 'restaurantId', 'restaurantName', 'isPublished',
+          'acceptingOrders', 'deliveryEnabled', 'pickupEnabled',
+          'deliveryFeeCents', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.slug == slug
+        && request.resource.data.isPublished == true
+        && request.resource.data.restaurantName is string
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow update: if isManager(resource.data.restaurantId)
+        && request.resource.data.restaurantId == resource.data.restaurantId
+        && request.resource.data.slug == slug
+        && request.resource.data.keys().hasOnly([
+          'slug', 'restaurantId', 'restaurantName', 'isPublished',
+          'acceptingOrders', 'deliveryEnabled', 'pickupEnabled',
+          'deliveryFeeCents', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isManager(resource.data.restaurantId);
 
       match /products/{productId} {
+        function parentRestaurantId() {
+          return getAfter(/databases/$(database)/documents/publicMenus/$(slug)).data.restaurantId;
+        }
         allow read: if get(
           /databases/$(database)/documents/publicMenus/$(slug)
         ).data.isPublished == true;
-        allow write: if false;
+        allow create, update: if isManager(parentRestaurantId())
+          && getAfter(/databases/$(database)/documents/publicMenus/$(slug)).data.isPublished == true
+          && request.resource.data.keys().hasOnly([
+            'name', 'description', 'category', 'imageUrl',
+            'priceCents', 'active', 'sortOrder'
+          ])
+          && request.resource.data.name is string
+          && request.resource.data.priceCents is int
+          && request.resource.data.priceCents > 0;
+        allow delete: if isManager(parentRestaurantId());
       }
     }
 
