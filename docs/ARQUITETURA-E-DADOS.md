@@ -12,6 +12,7 @@ Cada restaurante é um tenant isolado. O identificador do restaurante deve fazer
       categories/{categoryId}
       tables/{tableId}
       orders/{orderId}
+      orderContacts/{orderId}
       customers/{customerId}
       settings/{settingId}
       cashSessions/{sessionId}
@@ -81,6 +82,7 @@ Os pedidos públicos são calculados e gravados por função de servidor. O clie
 1. Toda leitura operacional exige autenticação e associação ativa ao restaurante.
 2. O papel do usuário controla o acesso à operação.
 3. Não há acesso direto de cliente a dados de outro restaurante.
+4. Telefone e endereço do pedido ficam separados dos dados da fila da cozinha; somente proprietário, gerente e entregador podem ler `orderContacts`.
 4. Pedidos e alterações de status passam por funções que validam dados.
 5. O cardápio público expõe apenas o snapshot publicado.
 6. Dados privados, membros, clientes, caixa, estoque e auditoria nunca são públicos.
