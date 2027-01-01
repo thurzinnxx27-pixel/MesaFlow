@@ -12,6 +12,7 @@ Plataforma de gestão para restaurantes. Este repositório contém o site comerc
 ### Disponível no repositório
 - Página comercial com planos de lançamento planejados e avisos sobre disponibilidade.
 - Página pública cardapio.html com busca, categorias, carrinho e checkout para entrega/retirada; fica bloqueada até receber a configuração Firebase e App Check.
+- Painel painel.html com login, provisionamento de restaurantes para platformAdmin, catálogo, publicação do cardápio e acompanhamento em tempo real dos pedidos.
 - Demonstração interativa com dados fictícios salvos apenas no navegador.
 - Regras Firestore iniciais com isolamento por restaurante e acesso negado por padrão.
 - Funções Cloud Functions para criar restaurante, publicar snapshot de cardápio público, receber pedido público com preço calculado no servidor e atualizar status de pedido.
@@ -20,9 +21,9 @@ Plataforma de gestão para restaurantes. Este repositório contém o site comerc
 ### Ainda não disponível para uso real
 - Projeto Firebase criado e vinculado.
 - Configuração do Firebase Web e App Check no frontend.
-- Login, criação de conta e painel conectados ao backend.
+- Fluxo de criação de contas de usuários e convite de funcionários (as contas são criadas manualmente no Firebase Authentication; não existe cadastro público).
 - Convite e gerenciamento de funcionários.
-- Fluxo administrativo para publicar o cardápio usando a função publishPublicMenu (a tela de gestão ainda falta).
+- O painel inicial publica o cardápio usando publishPublicMenu; ainda faltam ferramentas administrativas completas e gestão de áreas não cobertas pelo MVP.
 - Sincronização real entre salão, cozinha, caixa e delivery.
 - Caixa, pagamentos, estoque por ingredientes, fichas técnicas e relatórios de produção.
 - Backup/restauração testados, política de privacidade definitiva e termos comerciais.
