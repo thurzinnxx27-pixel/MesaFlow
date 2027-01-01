@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080e17">
+<meta name="description" content="Painel privado de operação MesaFlow para restaurantes.">
+<title>MesaFlow | Painel</title>
+<style>
+:root{color-scheme:dark;--bg:#080e17;--panel:#101b28;--panel2:#142333;--line:#ffffff17;--text:#f4f8fb;--muted:#9eafbf;--mint:#52e5b0;--mintbg:#15362e;--red:#ff8989;--yellow:#f5c66b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 5% 0%,#16372f55,transparent 34%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden,[hidden]{display:none!important}
+.topbar{height:70px;padding:0 clamp(16px,3vw,34px);display:flex;align-items:center;border-bottom:1px solid var(--line);background:#080e17e8;position:sticky;top:0;z-index:10;backdrop-filter:blur(16px)}
+.brand{font-size:22px;letter-spacing:-1px;font-weight:900;text-decoration:none;color:var(--text)}.brand b{color:var(--mint)}.top-meta{margin-left:auto;color:var(--muted);font-size:11px}.wrap{width:min(1400px,calc(100% - 34px));margin:auto}
+main{padding:28px 0 70px}.head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:22px}.eyebrow{color:var(--mint);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:850}.head h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1.5px;line-height:1.1;margin:5px 0}.muted{color:var(--muted)}
+.button{border:1px solid var(--line);background:#152536;color:var(--text);border-radius:11px;padding:10px 13px;font-weight:750;font-size:12px;transition:.18s}.button:hover{border-color:#52e5b077;color:var(--mint)}.button.primary{background:var(--mint);color:#062218;border-color:var(--mint)}.button.danger{color:#ffb2b2;border-color:#ff898955;background:#301b22}.button:disabled{opacity:.45;cursor:not-allowed}
+.card{border:1px solid var(--line);background:linear-gradient(145deg,#101e2b,#0d1722);border-radius:18px;padding:20px;min-width:0}.grid{display:grid;gap:15px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.card-title h2{margin:0;font-size:17px;letter-spacing:-.5px}.tag{font-size:10px;color:var(--mint);border:1px solid #52e5b044;background:#10251f;padding:5px 8px;border-radius:999px}
+.field{display:grid;gap:6px;margin:12px 0;min-width:0}.field label{font-size:11px;color:#c3cfda;font-weight:750}.field input,.field textarea,.field select{width:100%;min-width:0;border:1px solid var(--line);background:#142333;color:var(--text);border-radius:11px;padding:11px 12px;outline:none}.field input:focus,.field textarea:focus,.field select:focus{border-color:#52e5b099;box-shadow:0 0 0 3px #52e5b018}.field textarea{min-height:70px;resize:vertical}.field input[type=checkbox]{width:auto;accent-color:var(--mint)}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.row .field{flex:1}.note{border:1px solid #52e5b033;background:#10241f;border-radius:13px;padding:13px 15px;color:#bfe9d9;font-size:12px;margin-bottom:20px}.note.error{border-color:#a64c4c77;background:#301b22;color:#ffd1d1}.note.info{border-color:#ffffff22;background:#111e2b;color:#c2d0dc}
+.login{width:min(450px,100%);margin:6vh auto}.login h1{font-size:27px;margin:3px 0 8px;letter-spacing:-1px}.section{margin-top:20px}.product-list{display:grid;gap:11px}.product{border:1px solid var(--line);border-radius:14px;background:#0d1824;padding:13px}.productgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}.product .field{margin:6px 0}.product-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}.checks{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:11px}.checks label{display:flex;align-items:center;gap:6px}
+.order-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.order{border:1px solid var(--line);border-radius:14px;background:#0d1824;padding:15px;min-width:0}.order-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.order h3{font-size:14px;margin:0 0 4px}.order small{color:var(--muted)}.order-items{margin:13px 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;gap:7px;font-size:12px}.order-item{display:flex;justify-content:space-between;gap:10px}.order-item span:first-child{min-width:0;overflow-wrap:anywhere}.order-note{color:var(--yellow);font-size:11px;margin-top:8px}.order-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}.amount{font-size:17px;color:var(--mint);font-weight:850;font-variant-numeric:tabular-nums}
+.empty{border:1px dashed #ffffff2b;border-radius:13px;padding:22px;text-align:center;color:var(--muted);font-size:12px}.linkbox{border:1px solid #52e5b044;background:#10251f;border-radius:13px;padding:13px;margin-top:12px;overflow-wrap:anywhere}.linkbox a{color:var(--mint);text-decoration:none;font-weight:750}
+@media(max-width:900px){.two,.three{grid-template-columns:1fr}.order-list{grid-template-columns:1fr}}
+@media(max-width:560px){.wrap{width:calc(100% - 22px)}main{padding-top:20px}.card{padding:15px}.head{align-items:flex-start;flex-direction:column}.formgrid,.productgrid{grid-template-columns:1fr}.topbar{height:62px}.top-meta{font-size:9px}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./index.html">Mesa<b>Flow.</b></a><span class="top-meta">PAINEL DE OPERAÇÕES</span></header>
+<main class="wrap">
+<div id="globalNotice" class="note info">Carregando o painel...</div>
+<section id="loginView" class="login card" hidden>
+  <div class="eyebrow">Acesso privado</div><h1>Entre no MesaFlow.</h1><p class="muted">Use o acesso fornecido pelo administrador do restaurante.</p>
+  <form id="loginForm">
+    <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="button primary" style="width:100%" type="submit">Entrar</button>
+    <p id="loginFeedback" class="muted"></p>
+  </form>
+</section>
+<section id="appView" hidden>
+  <div class="head"><div><div class="eyebrow">Central de operações</div><h1 id="welcome">Bem-vindo ao MesaFlow</h1><div class="muted" id="accountMeta"></div></div><button id="logout" class="button">Sair da conta</button></div>
+  <section id="platformAdminPanel" class="card" hidden>
+    <div class="card-title"><h2>Provisionar restaurante</h2><span class="tag">Administrador MesaFlow</span></div>
+    <p class="muted">Crie primeiro a conta do proprietário em Firebase Authentication e informe o UID dela aqui. Não existe cadastro público de restaurantes.</p>
+    <form id="createRestaurantForm">
+      <div class="formgrid">
+        <div class="field"><label for="newRestaurantName">Nome do estabelecimento</label><input id="newRestaurantName" name="name" required maxlength="100"></div>
+        <div class="field"><label for="ownerUid">UID do proprietário no Firebase Auth</label><input id="ownerUid" name="ownerUid" required maxlength="128"></div>
+      </div>
+      <button class="button primary" type="submit">Criar ambiente do restaurante</button>
+      <p id="provisionFeedback" class="muted"></p>
+    </form>
+  </section>
+  <section class="card section">
+    <div class="card-title"><h2>Conectar restaurante</h2><span class="tag">Acesso isolado</span></div>
+    <form id="connectForm" class="row"><div class="field"><label for="restaurantId">ID do restaurante</label><input id="restaurantId" name="restaurantId" required maxlength="128" placeholder="Cole o ID fornecido na implantação"></div><button class="button primary" type="submit">Abrir ambiente</button></form>
+    <p id="connectFeedback" class="muted"></p>
+  </section>
+  <div id="workspace" hidden>
+    <div class="head section"><div><div class="eyebrow" id="roleLabel">Restaurante</div><h1 id="restaurantTitle"></h1><div class="muted">Pedidos em tempo real · Cardápio · Produtos</div></div><span class="tag" id="connectionStatus">Conectando...</span></div>
+    <div class="grid two">
+      <section class="card" id="publishCard">
+        <div class="card-title"><h2>Publicar cardápio digital</h2><span class="tag">Link público</span></div>
+        <form id="publishForm">
+          <div class="field"><label for="slug">Endereço curto do cardápio</label><input id="slug" name="slug" required maxlength="48" pattern="[a-z0-9][a-z0-9-]*[a-z0-9]" placeholder="exemplo-restaurante"></div>
+          <div class="formgrid">
+            <div class="field"><label for="deliveryFee">Taxa de entrega (R$)</label><input id="deliveryFee" name="deliveryFee" type="number" min="0" max="1000000" step="0.01" value="0"></div>
+            <div class="field"><label>Opções de recebimento</label><div class="checks"><label><input type="checkbox" name="deliveryEnabled" checked> Entrega</label><label><input type="checkbox" name="pickupEnabled" checked> Retirada</label></div></div>
+          </div>
+          <div class="field"><label class="checks"><input type="checkbox" name="acceptingOrders" checked> Aceitando pedidos online</label></div>
+          <button class="button primary" type="submit">Publicar / atualizar cardápio</button>
+          <p id="publishFeedback" class="muted"></p><div id="publishedLink"></div>
+        </form>
+      </section>
+      <section class="card" id="newProductCard">
+        <div class="card-title"><h2>Novo produto</h2><span class="tag">Catálogo</span></div>
+        <form id="productForm">
+          <div class="field"><label for="productName">Nome do produto</label><input id="productName" name="name" required maxlength="100" placeholder="Ex.: Hambúrguer da casa"></div>
+          <div class="formgrid">
+            <div class="field"><label for="productPrice">Preço (R$)</label><input id="productPrice" name="price" type="number" min=".01" max="1000000" step=".01" required placeholder="29,90"></div>
+            <div class="field"><label for="productCategory">Categoria</label><input id="productCategory" name="category" maxlength="60" placeholder="Lanches"></div>
+          </div>
+          <div class="field"><label for="productDescription">Descrição</label><textarea id="productDescription" name="description" maxlength="500" placeholder="Ingredientes e detalhes"></textarea></div>
+          <div class="field"><label for="productImage">Imagem HTTPS (opcional)</label><input id="productImage" name="imageUrl" type="url" maxlength="1000" placeholder="https://..."></div>
+          <div class="checks"><label><input type="checkbox" name="active" checked> Ativo no sistema</label><label><input type="checkbox" name="visibleOnline" checked> Exibir no cardápio</label></div>
+          <button class="button primary" type="submit" style="margin-top:14px">Cadastrar produto</button><p id="productFeedback" class="muted"></p>
+        </form>
+      </section>
+    </div>
+    <section class="card section">
+      <div class="card-title"><h2>Produtos cadastrados</h2><span id="productCount" class="tag">0 produtos</span></div>
+      <div id="productList" class="product-list"><div class="empty">Carregando catálogo...</div></div>
+    </section>
+    <section class="card section">
+      <div class="card-title"><h2>Pedidos recebidos</h2><span class="tag">Atualização em tempo real</span></div>
+      <div id="orderList" class="order-list"><div class="empty">Carregando pedidos...</div></div>
+    </section>
+  </div>
+</section>
+</main>
+<script type="module" src="./painel.js"></script>
+</body>
+</html>
