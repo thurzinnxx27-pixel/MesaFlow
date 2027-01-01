@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, getIdTokenResult } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, limit, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocs, collection, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, limit, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js";
 import { firebaseConfig, appCheckSiteKey, firebaseConfigured } from "./firebase-config.js";
 
@@ -224,26 +224,67 @@ function setupEvents(){
   }
  });
  $("#publishForm").addEventListener("submit",async(event)=>{
-  event.preventDefault();setFeedback("#publishFeedback","Publicando...");
+  event.preventDefault();setFeedback("#publishFeedback","Publicando cardápio...");
   const form=new FormData(event.currentTarget),delivery=Number(form.get("deliveryFee")||0);
   const slug=String(form.get("slug")||"").trim().toLowerCase();
   if(!/^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/.test(slug)){setFeedback("#publishFeedback","Use de 3 a 48 caracteres: letras minúsculas, números e hífens.");return;}
   if(!form.has("deliveryEnabled")&&!form.has("pickupEnabled")){setFeedback("#publishFeedback","Ative entrega, retirada ou as duas opções.");return;}
   if(!Number.isFinite(delivery)||delivery<0||delivery>1000000){setFeedback("#publishFeedback","Taxa de entrega inválida.");return;}
   try{
-   const publish=httpsCallable(functions,"publishPublicMenu");
-   const result=await publish({
-    restaurantId:currentRestaurantId,slug,deliveryEnabled:form.has("deliveryEnabled"),
-    pickupEnabled:form.has("pickupEnabled"),deliveryFeeCents:Math.round(delivery*100),
-    acceptingOrders:form.has("acceptingOrders")
+   const restaurantSnap=await getDoc(doc(db,"restaurants",currentRestaurantId));
+   if(!restaurantSnap.exists())throw new Error("Restaurante não encontrado.");
+   const menuRef=doc(db,"publicMenus",slug);
+   const menuSnap=await getDoc(menuRef);
+   if(menuSnap.exists()&&menuSnap.data().restaurantId!==currentRestaurantId){
+    throw new Error("Este endereço já está sendo usado por outro restaurante. Escolha outro.");
+   }
+   const sourceSnap=await getDocs(collection(db,"restaurants",currentRestaurantId,"products"));
+   const publishable=sourceSnap.docs
+    .map(snapshot=>({id:snapshot.id,...snapshot.data()}))
+    .filter(product=>product.active===true&&product.visibleOnline===true);
+   if(!publishable.length)throw new Error("Cadastre e marque como visível pelo menos um produto antes de publicar.");
+   if(publishable.length>100)throw new Error("O limite atual é de 100 produtos por cardápio.");
+   for(const product of publishable){
+    if(!product.name||!Number.isSafeInteger(product.priceCents)||product.priceCents<=0){
+     throw new Error("Revise o nome e o preço dos produtos antes de publicar.");
+    }
+   }
+   const publicProductsRef=collection(db,"publicMenus",slug,"products");
+   const existingSnap=await getDocs(publicProductsRef);
+   const publishIds=new Set(publishable.map(product=>product.id));
+   const batch=writeBatch(db);
+   const now=serverTimestamp();
+   batch.set(menuRef,{
+    slug,restaurantId:currentRestaurantId,restaurantName:restaurantSnap.data().name,
+    isPublished:true,acceptingOrders:form.has("acceptingOrders"),
+    deliveryEnabled:form.has("deliveryEnabled"),pickupEnabled:form.has("pickupEnabled"),
+    deliveryFeeCents:Math.round(delivery*100),
+    createdAt:menuSnap.exists()?menuSnap.data().createdAt:now,updatedAt:now
    });
-   const url=new URL("./cardapio.html?loja="+encodeURIComponent(result.data.slug),location.href).href;
+   for(const product of publishable){
+    batch.set(doc(db,"publicMenus",slug,"products",product.id),{
+     name:String(product.name).slice(0,100),
+     description:String(product.description||"").slice(0,500),
+     category:String(product.category||"").slice(0,60),
+     imageUrl:/^https:\/\//i.test(String(product.imageUrl||""))?String(product.imageUrl).slice(0,1000):"",
+     priceCents:product.priceCents,active:true,
+     sortOrder:Number.isFinite(product.sortOrder)?product.sortOrder:0
+    });
+   }
+   for(const oldProduct of existingSnap.docs){
+    if(!publishIds.has(oldProduct.id))batch.delete(oldProduct.ref);
+   }
+   if(1+publishable.length+existingSnap.docs.filter(item=>!publishIds.has(item.id)).length>450){
+    throw new Error("O cardápio excedeu o limite seguro de publicação. Reduza a quantidade de produtos.");
+   }
+   await batch.commit();
+   const url=new URL("./cardapio.html?loja="+encodeURIComponent(slug),location.href).href;
    $("#publishedLink").innerHTML='<div class="linkbox"><a href="'+escapeHtml(url)+'" target="_blank" rel="noopener">Abrir cardápio público ↗</a><br><small>'+escapeHtml(url)+'</small><br><button class="button" type="button" id="copyMenuLink">Copiar link</button></div>';
    $("#copyMenuLink").addEventListener("click",async()=>{
     try{await navigator.clipboard.writeText(url);setFeedback("#publishFeedback","Link copiado.");}
     catch{setFeedback("#publishFeedback","Copie o endereço exibido acima.");}
    });
-   setFeedback("#publishFeedback",result.data.productCount+" produtos publicados.");
+   setFeedback("#publishFeedback",publishable.length+" produtos publicados.");
   }catch(error){setFeedback("#publishFeedback",error.message||"Não foi possível publicar o cardápio.");}
  });
  $("#orderList").addEventListener("click",async(event)=>{
