@@ -26,7 +26,10 @@ Plataforma de gestão para restaurantes. Este repositório contém o site comerc
 - Fluxo de criação de contas de usuários e convite de funcionários (as contas são criadas manualmente no Firebase Authentication; não existe cadastro público).
 - O painel inicial publica o cardápio usando publishPublicMenu; ainda faltam ferramentas administrativas completas e gestão de áreas não cobertas pelo MVP.
 - Sincronização real entre salão, cozinha, caixa e delivery.
-- Caixa, pagamentos, estoque por ingredientes, fichas técnicas e relatórios de produção.
+- Caixa real, integração com pagamentos, gestão de estoque por ingrediente/fichas técnicas e relatórios operacionais completos.
+- Geração automática de QR Code do cardápio.
+- Cobrança recorrente dos planos MesaFlow.
+- Envio automático do formulário comercial (hoje ele apenas prepara uma mensagem para copiar; falta definir o WhatsApp/e-mail oficial).
 - Backup/restauração testados, política de privacidade definitiva e termos comerciais.
 - Testes de segurança em emulador e piloto de restaurante.
 
@@ -36,6 +39,9 @@ Plataforma de gestão para restaurantes. Este repositório contém o site comerc
 
 - index.html — site comercial.
 - demo.html — demonstração local.
+- painel.html e painel.js — painel inicial de acesso, produtos, publicação do cardápio e pedidos.
+- cardapio.html e cardapio.js — cardápio público e checkout.
+- firebase-config.js — modelo de configuração pública do app Web.
 - firestore.rules — regras iniciais de segurança multi-restaurante.
 - firebase.json — configuração do Firebase CLI e emuladores.
 - functions/index.js — funções de servidor.
