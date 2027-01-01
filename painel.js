@@ -47,6 +47,7 @@ function renderProducts(){
    +'<div class="field"><label>Preço (R$)</label><input data-field="price" type="number" min=".01" step=".01" value="'+(Number(p.priceCents)/100).toFixed(2)+'"></div>'
    +'<div class="field"><label>Categoria</label><input data-field="category" maxlength="60" value="'+escapeHtml(p.category||"")+'"></div>'
    +'</div><div class="field"><label>Descrição</label><input data-field="description" maxlength="500" value="'+escapeHtml(p.description||"")+'"></div>'
+   +'<div class="productgrid"><div class="field"><label>Unidades disponíveis</label><input data-field="stockQuantity" type="number" min="0" max="1000000" step="1" value="'+(Number.isInteger(p.stockQuantity)?p.stockQuantity:0)+'"></div><div class="checks"><label><input type="checkbox" data-field="trackStock" '+(p.trackStock?"checked":"")+'> Controlar estoque online</label></div></div>'
    +'<div class="field"><label>Imagem HTTPS</label><input data-field="imageUrl" type="url" maxlength="1000" value="'+escapeHtml(p.imageUrl||"")+'"></div>'
    +'<div class="product-actions"><div class="checks"><label><input type="checkbox" data-field="active" '+(p.active?"checked":"")+'> Ativo</label><label><input type="checkbox" data-field="visibleOnline" '+(p.visibleOnline?"checked":"")+'> No cardápio</label></div>'
    +'<div class="row"><button class="button" data-save-product>Salvar</button><button class="button danger" data-delete-product>Excluir</button></div></div></article>';
@@ -163,7 +164,7 @@ function setupEvents(){
  $("#productForm").addEventListener("submit",async(event)=>{
   event.preventDefault();setFeedback("#productFeedback","Salvando produto...");
   const formElement=event.currentTarget;
-  const form=new FormData(formElement),price=Number(form.get("price"));
+  const form=new FormData(formElement),price=Number(form.get("price")),stockQuantity=Number(form.get("stockQuantity")||0),trackStock=form.has("trackStock");
   if(!Number.isFinite(price)||price<=0||price>1000000){setFeedback("#productFeedback","Informe um preço válido.");return;}
   if(!Number.isInteger(stockQuantity)||stockQuantity<0||stockQuantity>1000000){setFeedback("#productFeedback","Informe um estoque inteiro entre 0 e 1.000.000.");return;}
   const imageUrl=String(form.get("imageUrl")||"").trim();
