@@ -101,6 +101,15 @@ exports.createRestaurant = onCall(
         active: true,
         createdAt: now
       });
+      if (uid !== ownerUid) {
+        transaction.create(restaurantRef.collection("members").doc(uid), {
+          uid,
+          role: "manager",
+          active: true,
+          platformSupport: true,
+          createdAt: now
+        });
+      }
     });
 
     return { restaurantId: restaurantRef.id };
@@ -329,10 +338,11 @@ exports.createPublicOrder = onCall(
       const totalCents = subtotalCents + deliveryFeeCents;
       if (!Number.isSafeInteger(totalCents)) fail("invalid-argument", "O total do pedido excedeu o limite.");
 
+      const contactRef = db.doc("restaurants/" + menu.restaurantId + "/orderContacts/" + orderRef.id);
       transaction.create(orderRef, {
         source: "publicMenu",
         channel: channel === "delivery" ? "delivery" : "pickup",
-        customer: { name: customerName, phone, address },
+        customer: { name: customerName },
         items: orderItems,
         note: customerNote,
         subtotalCents,
@@ -342,6 +352,12 @@ exports.createPublicOrder = onCall(
         paymentStatus: "unpaid",
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp()
+      });
+      transaction.create(contactRef, {
+        orderId: orderRef.id,
+        phone,
+        address,
+        createdAt: FieldValue.serverTimestamp()
       });
 
       return { subtotalCents, deliveryFeeCents, totalCents };
