@@ -155,6 +155,56 @@
  .quick-grid{grid-template-columns:1fr 1fr}
 }
 
+
+/* Custom MesaFlow select controls: consistent on Chrome, Safari and mobile browsers. */
+.mf-select-wrap{position:relative;display:block;width:100%;min-width:0}
+.mf-native-select{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important;overflow:hidden!important}
+.mf-select-trigger{width:100%;min-width:0;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;border:1px solid #344958;border-radius:13px;background:linear-gradient(145deg,#101e2b,#0b1520);color:#f2f7fa;text-align:left;box-shadow:inset 0 1px #ffffff08;transition:border-color .18s,box-shadow .18s,background .18s}
+.mf-select-trigger:hover,.mf-select-trigger[aria-expanded="true"]{border-color:#52e5b0a8;background:#12251f;box-shadow:0 0 0 3px #52e5b012}
+.mf-select-current{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;flex:1}
+.mf-select-main{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:750;color:#eaf3f7}
+.mf-select-meta{display:block;flex-shrink:0;font-size:11px;font-weight:750;color:#52e5b0;white-space:nowrap}
+.mf-select-chevron{width:16px;height:16px;flex:0 0 16px;color:#9db0bd;transition:transform .18s}
+.mf-select-trigger[aria-expanded="true"] .mf-select-chevron{transform:rotate(180deg);color:#52e5b0}
+.mf-select-menu{position:absolute;z-index:90;top:calc(100% + 8px);left:0;width:100%;min-width:100%;max-height:290px;overflow:auto;padding:6px;border:1px solid #355446;border-radius:14px;background:linear-gradient(155deg,#142331,#0b1520);box-shadow:0 18px 48px #0009;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3b6555 #101b28}
+.mf-select-menu[hidden]{display:none!important}
+.mf-select-option{width:100%;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#c6d3dc;text-align:left;font-size:12px;font-weight:600;box-shadow:none;transform:none}
+.mf-select-option:hover,.mf-select-option:focus-visible{background:#1a332d;border-color:#2b5748;color:#effff8;box-shadow:none;transform:none;outline:none}
+.mf-select-option[aria-selected="true"]{background:#173a30;border-color:#326650;color:#73e9bd}
+.mf-select-option .mf-select-meta{font-size:10px}
+.plan-control{min-width:258px;overflow:visible}
+.plan-control label{min-width:0;flex:1}
+.plan-control .mf-select-trigger{min-height:34px;padding:4px 5px;border:0;background:transparent;box-shadow:none}
+.plan-control .mf-select-trigger:hover,.plan-control .mf-select-trigger[aria-expanded="true"]{background:#ffffff08;border:0;box-shadow:none}
+.plan-control .mf-select-main{font-size:12px;color:#52e5b0}
+.plan-control .mf-select-meta{font-size:11px}
+.plan-control .mf-select-menu{width:clamp(220px,26vw,290px);left:auto;right:0}
+.kpi:after{display:none!important}
+.kpi-ico{position:relative;z-index:1;flex-shrink:0}
+@media(max-width:850px){
+ .plan-control{min-width:0}
+}
+@media(max-width:620px){
+ .topbar{height:auto;min-height:64px;flex-wrap:wrap;row-gap:8px;padding:8px 12px}
+ .top-left{width:100%;flex:1 1 100%}
+ .top-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .plan-control{width:100%;min-width:0;padding:5px 9px}
+ .plan-control label{width:100%}
+ .plan-control .mf-select-trigger{width:100%;min-height:38px;padding:4px 2px}
+ .plan-control .mf-select-menu{width:max(100%,220px);max-width:calc(100vw - 24px);left:0;right:auto;top:calc(100% + 7px)}
+ .plan-control .mf-select-main{font-size:12px}
+ .plan-control .mf-select-meta{font-size:10px}
+ .site-link{font-size:11px;padding:9px 11px}
+ .site-link:after{content:none}
+ .sidebar{top:118px}
+}
+@media(max-width:380px){
+ .topbar{padding-left:10px;padding-right:10px}
+ .plan-control .mf-select-main{font-size:11px}
+ .plan-control .mf-select-meta{font-size:9px}
+ .plan-control .mf-select-menu{max-width:calc(100vw - 20px)}
+}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -375,9 +425,69 @@ function renderIndicators(){
  const revenue=db.sales.reduce((s,x)=>s+x.amount,0),expenses=db.expenses.reduce((s,x)=>s+x.amount,0),result=revenue-expenses;
  return '<div class="grid three-col">'+metric("Receita registrada",money(revenue),"Total das vendas demonstrativas","↗")+metric("Despesas lançadas",money(expenses),"Custos cadastrados para teste","↘")+metric("Resultado ilustrativo",money(result),"Receita menos despesas cadastradas","=")+'</div><div class="grid panel-grid" style="margin-top:14px"><article class="card"><div class="card-head"><h2>Lançamentos de despesas</h2><span class="tag">'+db.expenses.length+' registros</span></div><div class="list">'+db.expenses.map(e=>'<div class="list-row"><div class="row-main"><strong>'+esc(e.name)+'</strong><small>'+shortDate(e.date)+'</small></div><strong class="amount">'+money(e.amount)+'</strong></div>').join("")+'</div></article><article class="card"><div class="card-head"><h2>Adicionar despesa</h2></div><form class="form-card" data-form="expense"><div class="field"><label>Descrição</label><input name="name" required maxlength="60" placeholder="Ex.: compra de ingredientes"></div><div class="field"><label>Valor (R$)</label><input name="amount" type="number" min=".01" step=".01" required placeholder="100,00"></div><button class="btn primary">Registrar despesa</button></form></article></div><p class="muted tiny" style="margin-top:13px">Este painel é apenas demonstrativo; não substitui controle contábil ou financeiro integrado.</p>';
 }
+
+function refreshCustomSelect(select){
+ if(!select)return;
+ const wrap=select.closest(".mf-select-wrap");if(!wrap)return;
+ const trigger=wrap.querySelector(".mf-select-trigger"),main=wrap.querySelector(".mf-select-main"),meta=wrap.querySelector(".mf-select-current .mf-select-meta"),menu=wrap.querySelector(".mf-select-menu");
+ const option=select.options[select.selectedIndex];if(!option)return;
+ const parts=option.textContent.split(" · ");
+ main.textContent=parts[0]||option.textContent;
+ if(meta){meta.textContent=parts[1]||"";meta.hidden=!parts[1]}
+ trigger.setAttribute("aria-label",option.textContent);
+ menu.querySelectorAll(".mf-select-option").forEach((button,i)=>button.setAttribute("aria-selected",String(i===select.selectedIndex)));
+}
+function enhanceCustomSelect(select){
+ if(select.dataset.mfEnhanced==="true")return;
+ select.dataset.mfEnhanced="true";
+ const wrap=document.createElement("div");wrap.className="mf-select-wrap";
+ select.parentNode.insertBefore(wrap,select);wrap.appendChild(select);
+ select.classList.add("mf-native-select");select.tabIndex=-1;select.setAttribute("aria-hidden","true");
+ const trigger=document.createElement("button");trigger.type="button";trigger.className="mf-select-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
+ trigger.innerHTML='<span class="mf-select-current"><span class="mf-select-main"></span><span class="mf-select-meta"></span></span><svg class="mf-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+ const menu=document.createElement("div");menu.className="mf-select-menu";menu.setAttribute("role","listbox");menu.hidden=true;
+ Array.from(select.options).forEach((option,index)=>{
+  const button=document.createElement("button");button.type="button";button.className="mf-select-option";button.setAttribute("role","option");button.disabled=option.disabled;
+  const parts=option.textContent.split(" · ");
+  const main=document.createElement("span");main.textContent=parts[0]||option.textContent;button.appendChild(main);
+  if(parts[1]){const meta=document.createElement("small");meta.className="mf-select-meta";meta.textContent=parts[1];button.appendChild(meta)}
+  button.addEventListener("click",()=>{
+   select.selectedIndex=index;select.dispatchEvent(new Event("change",{bubbles:true}));refreshCustomSelect(select);menu.hidden=true;trigger.setAttribute("aria-expanded","false");trigger.focus();
+  });
+  menu.appendChild(button);
+ });
+ trigger.addEventListener("click",()=>{
+  const willOpen=menu.hidden;
+  document.querySelectorAll(".mf-select-menu").forEach(m=>{m.hidden=true;const t=m.parentElement?.querySelector(".mf-select-trigger");if(t)t.setAttribute("aria-expanded","false")});
+  menu.hidden=!willOpen;trigger.setAttribute("aria-expanded",String(willOpen));
+ });
+ trigger.addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"||e.key==="Enter"||e.key===" "){e.preventDefault();menu.hidden=false;trigger.setAttribute("aria-expanded","true");menu.querySelector(".mf-select-option:not(:disabled)")?.focus()}
+ });
+ menu.addEventListener("keydown",e=>{
+  const options=[...menu.querySelectorAll(".mf-select-option:not(:disabled)")],i=options.indexOf(document.activeElement);
+  if(e.key==="Escape"){e.preventDefault();menu.hidden=true;trigger.setAttribute("aria-expanded","false");trigger.focus()}
+  else if(e.key==="ArrowDown"){e.preventDefault();options[Math.min(i+1,options.length-1)]?.focus()}
+  else if(e.key==="ArrowUp"){e.preventDefault();options[Math.max(i-1,0)]?.focus()}
+  else if(e.key==="Home"){e.preventDefault();options[0]?.focus()}
+  else if(e.key==="End"){e.preventDefault();options.at(-1)?.focus()}
+ });
+ select.addEventListener("change",()=>refreshCustomSelect(select));
+ wrap.append(trigger,menu);refreshCustomSelect(select);
+}
+document.addEventListener("click",e=>{
+ if(e.target.closest(".mf-select-wrap"))return;
+ document.querySelectorAll(".mf-select-menu").forEach(m=>{m.hidden=true;const t=m.parentElement?.querySelector(".mf-select-trigger");if(t)t.setAttribute("aria-expanded","false")});
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")document.querySelectorAll(".mf-select-menu").forEach(m=>{m.hidden=true;const t=m.parentElement?.querySelector(".mf-select-trigger");if(t)t.setAttribute("aria-expanded","false")});
+});
+document.querySelectorAll("select").forEach(enhanceCustomSelect);
+
 function render(){
  renderNav();
  $("planSelect").value=db.plan;
+ refreshCustomSelect($("planSelect"));
  const meta={
   dashboard:["Visão geral","Acompanhe o movimento e os principais números da operação.","PAINEL DO RESTAURANTE",""],
   salao:["Salão e mesas","Visualize a ocupação e abra pedidos por mesa.","ATENDIMENTO","<button class='btn primary' data-action='open-table' data-table='1'>+ Novo pedido</button>"],
@@ -396,6 +506,7 @@ function render(){
  setHeading(...m);
  const views={dashboard:renderDashboard,salao:renderSalon,cozinha:renderKitchen,caixa:renderCash,cardapio:renderMenu,order:renderOrder,entregas:renderDeliveries,estoque:renderStock,relatorios:renderReports,clientes:renderCustomers,equipe:renderTeam,indicadores:renderIndicators};
  $("pageContent").innerHTML=(views[page]||renderDashboard)();
+ document.querySelectorAll("#pageContent select").forEach(enhanceCustomSelect);
 }
 function openTable(t){currentTable=Number(t);cart={};itemNotes={};orderNote="";page="order";render();window.scrollTo({top:0,behavior:"smooth"})}
 function changeQty(id,delta){const p=db.products.find(x=>x.id===Number(id));if(!p)return;cart[id]=Math.max(0,(cart[id]||0)+delta);if(!cart[id])delete cart[id];render()}
