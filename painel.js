@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, getIdTokenResult } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, limit, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js";
 import { firebaseConfig, appCheckSiteKey, firebaseConfigured } from "./firebase-config.js";
 
@@ -152,14 +152,34 @@ function setupEvents(){
   event.preventDefault();await connectRestaurant(new FormData(event.currentTarget).get("restaurantId"));
  });
  $("#createRestaurantForm").addEventListener("submit",async(event)=>{
-  event.preventDefault();setFeedback("#provisionFeedback","Criando ambiente...");
+  event.preventDefault();setFeedback("#provisionFeedback","Preparando ambiente...");
   const form=new FormData(event.currentTarget);
+  const name=String(form.get("name")||"").trim();
+  const ownerUid=String(form.get("ownerUid")||"").trim();
+  if(!isPlatformAdmin){setFeedback("#provisionFeedback","Somente o administrador da plataforma pode criar restaurantes.");return;}
+  if(!name||name.length>100){setFeedback("#provisionFeedback","Informe um nome de até 100 caracteres.");return;}
+  if(!ownerUid||ownerUid.length>128){setFeedback("#provisionFeedback","Informe um UID válido do Firebase Authentication.");return;}
   try{
-   const create=httpsCallable(functions,"createRestaurant");
-   const result=await create({name:String(form.get("name")).trim(),ownerUid:String(form.get("ownerUid")).trim()});
-   const id=result.data.restaurantId;$("#restaurantId").value=id;
-   setFeedback("#provisionFeedback","Restaurante criado. ID: "+id+". Agora conecte esse ambiente para administrá-lo.");
-  }catch(error){setFeedback("#provisionFeedback",error.message||"Não foi possível criar o restaurante.");}
+   const restaurantRef=doc(collection(db,"restaurants"));
+   const batch=writeBatch(db);
+   const now=serverTimestamp();
+   batch.set(restaurantRef,{
+    name,ownerUid,status:"pilot",createdAt:now,updatedAt:now
+   });
+   batch.set(doc(db,"restaurants",restaurantRef.id,"members",ownerUid),{
+    uid:ownerUid,role:"owner",active:true,createdAt:now
+   });
+   if(currentUser.uid!==ownerUid){
+    batch.set(doc(db,"restaurants",restaurantRef.id,"members",currentUser.uid),{
+     uid:currentUser.uid,role:"manager",active:true,platformSupport:true,createdAt:now
+    });
+   }
+   await batch.commit();
+   $("#restaurantId").value=restaurantRef.id;
+   setFeedback("#provisionFeedback","Restaurante criado. ID: "+restaurantRef.id+". Agora conecte esse ambiente para administrá-lo.");
+  }catch(error){
+   setFeedback("#provisionFeedback","Não foi possível criar o restaurante: "+(error.message||"verifique as regras do Firestore."));
+  }
  });
  $("#productForm").addEventListener("submit",async(event)=>{
   event.preventDefault();setFeedback("#productFeedback","Salvando produto...");
