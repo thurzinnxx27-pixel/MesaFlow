@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e17">
+  <meta name="description" content="Cardápio digital do restaurante. Consulte produtos e faça seu pedido online.">
+  <title>Cardápio digital | MesaFlow</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080e17;--panel:#101b28;--panel2:#142333;--line:#ffffff16;--text:#f4f8fb;--muted:#9eafbf;--mint:#52e5b0;--mint2:#183b31;--danger:#ff8989}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#17382f55,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+    .wrap{width:min(1160px,calc(100% - 36px));margin:auto}
+    header{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;background:#080e17dd;backdrop-filter:blur(16px)}
+    .brand{font-size:22px;font-weight:850;letter-spacing:-1px}.brand b{color:var(--mint)}.header-note{margin-left:auto;color:var(--muted);font-size:12px}
+    .hero{padding:48px 0 30px}.eyebrow{color:var(--mint);font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800}.hero h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1.8px;line-height:1.06;margin:9px 0}.hero p{color:var(--muted);margin:0;max-width:650px}
+    .status{margin:24px 0;padding:18px 20px;border:1px solid #52e5b044;border-radius:16px;background:#10251f;color:#c9f5e5}
+    .status.error{border-color:#a84d4d88;background:#321919;color:#ffd1d1}.status[hidden],.menu-layout[hidden]{display:none}
+    .menu-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start;padding-bottom:70px}
+    .catalog,.cart{background:#0d1723;border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
+    .catalog-head{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:16px}.catalog-head h2,.cart h2{font-size:19px;letter-spacing:-.5px;margin:0}
+    .search{width:min(280px,55%);border:1px solid var(--line);background:#111f2d;color:var(--text);border-radius:12px;padding:11px 13px;outline:none}.search:focus,input:focus,textarea:focus,select:focus{border-color:#52e5b099;box-shadow:0 0 0 3px #52e5b01a}
+    .categories{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.category{border:1px solid var(--line);background:#111e2b;color:#afbfcc;border-radius:999px;padding:8px 13px;font-size:12px}.category.active{background:var(--mint2);border-color:#52e5b077;color:var(--mint);font-weight:750}
+    .products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.product{border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#142334,#101a27);padding:13px;min-width:0}
+    .product img{width:100%;height:148px;object-fit:cover;border-radius:10px;background:#0a121c}.product .placeholder{height:148px;border-radius:10px;background:linear-gradient(145deg,#173b31,#142334);display:grid;place-items:center;color:var(--mint);font-size:29px;font-weight:850}
+    .product h3{font-size:15px;line-height:1.3;margin:12px 0 4px}.product p{color:var(--muted);font-size:12px;min-height:34px;margin:0 0 12px;overflow-wrap:anywhere}
+    .product-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}.price{font-weight:850;color:var(--mint);font-variant-numeric:tabular-nums}.add{border:0;border-radius:10px;background:var(--mint);color:#072117;padding:9px 12px;font-size:12px;font-weight:850}
+    .cart{position:sticky;top:18px}.cart-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.count{font-size:11px;color:var(--mint);border:1px solid #52e5b044;background:#10251f;padding:4px 8px;border-radius:999px}
+    .cart-empty{border:1px dashed #ffffff25;border-radius:13px;padding:23px 12px;text-align:center;color:var(--muted);font-size:13px;margin:18px 0}
+    .cart-list{display:grid;gap:10px;margin:17px 0}.cart-item{border-bottom:1px solid var(--line);padding-bottom:11px}.cart-item-top{display:flex;justify-content:space-between;gap:8px}.cart-item strong{font-size:13px}.cart-item small{color:var(--muted);font-variant-numeric:tabular-nums}.cart-actions{display:flex;align-items:center;gap:8px;margin-top:8px}.step{height:29px;min-width:30px;border:1px solid var(--line);background:#172839;color:var(--text);border-radius:8px}.qty{min-width:20px;text-align:center;font-size:12px}.remove{margin-left:auto;border:0;background:transparent;color:#f39b9b;font-size:11px}
+    .summary{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:7px}.summary-row{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}.summary-row.total{font-size:17px;color:var(--text);font-weight:850}.summary-row.total strong{color:var(--mint)}
+    .checkout{width:100%;border:0;border-radius:12px;background:var(--mint);color:#062218;font-weight:850;padding:13px;margin-top:16px}.checkout:disabled{opacity:.4;cursor:not-allowed}
+    dialog{width:min(520px,calc(100% - 28px));max-height:90vh;overflow:auto;border:1px solid #ffffff24;border-radius:20px;background:#0e1926;color:var(--text);padding:0;box-shadow:0 25px 90px #0009}dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}
+    .dialog-inner{padding:22px}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.dialog-head h2{font-size:20px;margin:0}.close{border:1px solid var(--line);background:#142333;color:var(--text);border-radius:9px;width:34px;height:34px}
+    .field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:#bdcbd6;font-weight:700}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:#142232;color:var(--text);border-radius:11px;padding:11px 12px;outline:none}.field textarea{min-height:75px;resize:vertical}.field[hidden]{display:none}
+    .method{display:flex;gap:9px;flex-wrap:wrap}.method label{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12px;cursor:pointer}.method input{accent-color:var(--mint)}
+    .submit-order{width:100%;border:0;border-radius:12px;padding:13px;background:var(--mint);color:#062218;font-weight:850;margin-top:9px}.submit-order:disabled{opacity:.55;cursor:wait}
+    .fine{color:var(--muted);font-size:11px;margin:12px 0 0}.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);padding:11px 15px;border-radius:12px;background:#19372e;color:#d9fff0;border:1px solid #52e5b055;max-width:calc(100% - 30px);font-size:13px;z-index:10}
+    @media(max-width:850px){.menu-layout{grid-template-columns:1fr}.cart{position:static}.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:520px){.wrap{width:min(100% - 24px,1160px)}.hero{padding:34px 0 22px}.catalog,.cart{padding:14px;border-radius:16px}.catalog-head{align-items:stretch;flex-direction:column}.search{width:100%}.products{grid-template-columns:1fr}.product{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 12px}.product img,.product .placeholder{grid-row:1 / span 3;width:104px;height:112px}.product h3{margin:2px 0 4px}.product p{min-height:0;margin:0 0 7px}.product-bottom{align-self:end}.header-note{font-size:10px}}
+  </style>
+</head>
+<body>
+  <header><div class="wrap" style="display:flex;align-items:center;width:min(1160px,calc(100% - 36px))"><a class="brand" href="./index.html">Mesa<b>Flow.</b></a><span class="header-note">Cardápio digital</span></div></header>
+  <main class="wrap">
+    <section class="hero"><div class="eyebrow" id="eyebrow">Cardápio online</div><h1 id="restaurantName">Seu próximo pedido começa aqui.</h1><p id="restaurantSubtitle">Escolha seus produtos e monte seu pedido.</p></section>
+    <div id="status" class="status" role="status">Carregando cardápio...</div>
+    <div id="menuLayout" class="menu-layout" hidden>
+      <section class="catalog">
+        <div class="catalog-head"><h2>Escolha seus produtos</h2><input id="search" class="search" type="search" placeholder="Buscar no cardápio..." aria-label="Buscar produto"></div>
+        <nav id="categories" class="categories" aria-label="Categorias"></nav>
+        <div id="products" class="products"></div>
+      </section>
+      <aside class="cart">
+        <div class="cart-head"><h2>Seu pedido</h2><span class="count" id="cartCount">0 itens</span></div>
+        <div id="cartEmpty" class="cart-empty">Seu carrinho está vazio.<br>Adicione os produtos que deseja.</div>
+        <div id="cartList" class="cart-list"></div>
+        <div class="summary">
+          <div class="summary-row"><span>Subtotal</span><strong id="subtotal">R$ 0,00</strong></div>
+          <div class="summary-row" id="feeRow" hidden><span>Taxa de entrega</span><strong id="fee">R$ 0,00</strong></div>
+          <div class="summary-row total"><span>Total</span><strong id="total">R$ 0,00</strong></div>
+        </div>
+        <button id="openCheckout" class="checkout" disabled>Continuar pedido</button>
+        <p class="fine">O pagamento será combinado diretamente com o estabelecimento.</p>
+      </aside>
+    </div>
+  </main>
+  <dialog id="checkoutDialog">
+    <form id="checkoutForm" class="dialog-inner">
+      <div class="dialog-head"><h2>Finalizar pedido</h2><button id="closeCheckout" class="close" type="button" aria-label="Fechar">×</button></div>
+      <div class="field"><label>Como deseja receber?</label><div class="method" id="methodOptions"></div></div>
+      <div class="field"><label for="customerName">Seu nome</label><input id="customerName" name="customerName" maxlength="80" required autocomplete="name"></div>
+      <div class="field"><label for="phone">Telefone com DDD</label><input id="phone" name="phone" type="tel" maxlength="25" required autocomplete="tel" placeholder="(41) 99999-9999"></div>
+      <div id="addressField" class="field"><label for="address">Endereço de entrega</label><textarea id="address" name="address" maxlength="250" placeholder="Rua, número, bairro e complemento"></textarea></div>
+      <div class="field"><label for="orderNote">Observação geral (opcional)</label><textarea id="orderNote" name="note" maxlength="500" placeholder="Alguma orientação para o estabelecimento?"></textarea></div>
+      <div id="checkoutSummary" class="summary"></div>
+      <button id="submitOrder" class="submit-order" type="submit">Enviar pedido</button>
+      <p class="fine">Ao enviar, seus dados de contato e pedido serão encaminhados ao restaurante para atendimento.</p>
+      <p id="checkoutFeedback" class="fine" role="status"></p>
+    </form>
+  </dialog>
+  <script type="module" src="./cardapio.js"></script>
+</body>
+</html>
