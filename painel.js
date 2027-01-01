@@ -153,7 +153,8 @@ function setupEvents(){
  });
  $("#productForm").addEventListener("submit",async(event)=>{
   event.preventDefault();setFeedback("#productFeedback","Salvando produto...");
-  const form=new FormData(event.currentTarget),price=Number(form.get("price"));
+  const formElement=event.currentTarget;
+  const form=new FormData(formElement),price=Number(form.get("price"));
   if(!Number.isFinite(price)||price<=0||price>1000000){setFeedback("#productFeedback","Informe um preço válido.");return;}
   const imageUrl=String(form.get("imageUrl")||"").trim();
   if(imageUrl&&!/^https:\/\//i.test(imageUrl)){setFeedback("#productFeedback","A imagem precisa usar um endereço HTTPS.");return;}
@@ -164,7 +165,7 @@ function setupEvents(){
     imageUrl,active:form.has("active"),visibleOnline:form.has("visibleOnline"),
     sortOrder:currentProducts.length,createdAt:serverTimestamp(),updatedAt:serverTimestamp()
    });
-   event.currentTarget.reset();$("#productForm").elements.active.checked=true;$("#productForm").elements.visibleOnline.checked=true;
+   formElement.reset();$("#productForm").elements.active.checked=true;$("#productForm").elements.visibleOnline.checked=true;
    setFeedback("#productFeedback","Produto cadastrado.");
   }catch(error){setFeedback("#productFeedback",error.message||"Falha ao salvar produto.");}
  });
