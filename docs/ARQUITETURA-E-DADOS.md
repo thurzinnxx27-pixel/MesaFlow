@@ -47,7 +47,8 @@ A criação do primeiro restaurante e do proprietário é feita pela função cr
 - visibleOnline: boolean
 - imageUrl: URL HTTPS opcional
 - sortOrder: integer
-- stockQuantity: integer opcional
+- trackStock: boolean opcional
+- stockQuantity: integer opcional; baixado automaticamente nos pedidos públicos quando trackStock=true
 
 **Dinheiro sempre em centavos inteiros** no banco. Não usar ponto flutuante para valores financeiros.
 
@@ -83,7 +84,7 @@ Telefone e endereço são dados privados e só podem ser lidos por proprietário
 - paymentStatus: unpaid, paid ou refunded
 - createdAt, updatedAt, lastUpdatedBy
 
-Os pedidos públicos são calculados e gravados por função de servidor. O cliente não envia preço unitário, taxa nem total confiáveis.
+Os pedidos públicos são calculados e gravados por função de servidor. O cliente não envia preço unitário, taxa nem total confiáveis. Quando `trackStock=true`, a função valida e baixa o estoque do produto na mesma transação. Esta baixa se aplica somente aos pedidos públicos do cardápio; pedidos internos do salão ainda não estão integrados ao estoque.
 
 ## Regras essenciais
 
