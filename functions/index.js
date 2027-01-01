@@ -327,8 +327,11 @@ exports.createPublicOrder = onCall(
           || !validMoney(product.priceCents) || product.priceCents <= 0) {
           fail("failed-precondition", "Um produto não está mais disponível. Atualize o cardápio.");
         }
-        if (publishedProduct.priceCents !== product.priceCents) {
-          fail("failed-precondition", "O preço de um produto mudou. Atualize o cardápio e confira o pedido.");
+        if (publishedProduct.priceCents !== product.priceCents
+          || publishedProduct.name !== product.name
+          || (publishedProduct.category || "") !== (product.category || "")
+          || (publishedProduct.description || "") !== (product.description || "")) {
+          fail("failed-precondition", "Um produto foi alterado. O restaurante precisa republicar o cardápio antes de receber este pedido.");
         }
 
         if (product.trackStock === true) {
