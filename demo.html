@@ -25,6 +25,136 @@
 @media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.table-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){.app-shell{grid-template-columns:1fr}.sidebar{position:relative;top:auto;height:auto;padding:12px 15px;border-right:0;border-bottom:1px solid #ffffff12;display:block}.brand-row{padding:0 3px 10px}.side-caption,.sidebar-bottom{display:none}.side-nav{display:flex;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}.nav-btn{width:auto;white-space:nowrap;flex-shrink:0;padding:9px 11px}.nav-label{flex:none}.nav-dot{display:none}.topbar{height:68px}.mobile-menu{display:inline-grid;place-items:center}.top-left .top-kicker{display:none}.table-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.topbar{padding:0 14px;gap:8px}.top-actions{gap:7px}.plan-control{padding:6px 8px}.plan-control label small{display:none}.plan-control select{max-width:115px;font-size:11px}.site-link{padding:9px;font-size:0}.site-link:after{content:"Site";font-size:11px}.main-content{padding:18px 14px 40px}.demo-notice{font-size:10px;align-items:flex-start}.page-heading{align-items:flex-start;flex-direction:column}.heading-actions{width:100%}.kpi-grid{gap:9px}.kpi{padding:13px}.kpi-value{font-size:23px}.panel-grid,.two-col,.three-col{grid-template-columns:1fr}.table-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:15px}.upgrade{align-items:flex-start;flex-direction:column}.upgrade .btn{width:100%}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.bar-chart{gap:5px}}
+
+/* Desktop: more room for operational screens and checkout. */
+@media(min-width:1200px){
+ .main-content{max-width:1660px;padding-left:clamp(32px,3.2vw,54px);padding-right:clamp(32px,3.2vw,54px)}
+ .panel-grid{gap:18px}
+ .order-summary{position:sticky;top:98px;align-self:start}
+ .cash-entry{gap:18px}
+ .cash-entry>.btn{min-width:112px}
+ .card{padding:21px}
+}
+/* Tablet and touch navigation. */
+@media(max-width:850px){
+ .sidebar{position:sticky;top:68px;z-index:9;background:#0b131ef5;box-shadow:0 12px 22px #0002}
+ .side-nav{gap:7px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;padding:3px 1px 7px}
+ .nav-btn{min-height:44px;scroll-snap-align:start}
+ .main-content{padding-top:23px}
+ .topbar{z-index:12}
+}
+/* Mobile: comfortable touch targets, readable fields and clear payment actions. */
+@media(max-width:620px){
+ html{scroll-padding-top:135px}
+ body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+ .sidebar{top:64px;padding:10px 12px 7px}
+ .brand-row{padding:0 2px 8px}
+ .brand-mark{width:33px;height:33px;border-radius:10px;font-size:17px}
+ .brand-name{font-size:19px}
+ .side-nav{gap:6px;margin:0 -2px}
+ .nav-btn{min-height:44px;padding:9px 12px;border-radius:11px;font-size:12px;gap:8px}
+ .nav-ico{font-size:15px}
+ .topbar{height:64px;padding:0 12px;gap:7px}
+ .top-left{gap:8px}
+ .top-title{font-size:13px;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+ .mobile-menu{width:40px;height:40px;min-width:40px;font-size:18px}
+ .top-actions{gap:6px}
+ .plan-control{min-height:42px;padding:5px 7px 5px 9px;gap:3px}
+ .plan-control select{max-width:clamp(100px,29vw,132px);font-size:11px;min-height:30px}
+ .site-link{min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;border-radius:10px}
+ .site-link:after{content:"Voltar";font-size:11px}
+ .main-content{padding:16px 12px calc(36px + env(safe-area-inset-bottom))}
+ .demo-notice{padding:10px 11px;gap:8px;margin-bottom:20px;line-height:1.45}
+ .page-heading{gap:12px;margin-bottom:17px}
+ .page-heading h1{font-size:29px;letter-spacing:-1.1px}
+ .page-heading p{font-size:12px;line-height:1.5}
+ .heading-actions{display:grid;grid-template-columns:1fr}
+ .btn{min-height:44px;padding:10px 13px;font-size:12px;touch-action:manipulation}
+ .grid{gap:10px}
+ .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+ .kpi{padding:12px 11px;border-radius:14px}
+ .kpi-top{font-size:10px;gap:5px;align-items:flex-start}
+ .kpi-ico{width:27px;height:27px;min-width:27px;font-size:13px}
+ .kpi-value{font-size:clamp(18px,5.1vw,23px);letter-spacing:-.8px;overflow-wrap:anywhere;margin:10px 0 2px}
+ .kpi-foot{font-size:9px;line-height:1.4}
+ .panel-grid,.two-col,.three-col,.four-col{grid-template-columns:minmax(0,1fr)}
+ .table-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .table-card{padding:13px;border-radius:14px}
+ .table-number{font-size:18px}
+ .table-total{font-size:17px;margin:12px 0 2px}
+ .table-top{align-items:flex-start;flex-wrap:wrap}
+ .table-card .card-actions{margin-top:11px}
+ .table-card .btn{width:100%;padding:9px 7px;font-size:11px}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .product-card{padding:13px;border-radius:14px}
+ .product-symbol{width:34px;height:34px;font-size:17px;margin-bottom:10px}
+ .product-card h3{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+ .product-price{font-size:16px}
+ .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .quick-action{min-height:110px;padding:11px}
+ .quick-action b{font-size:11px}
+ .quick-action span{font-size:9px;line-height:1.4}
+ .card{padding:14px;border-radius:15px}
+ .card-head{align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+ .card-head h2,.card-head h3{font-size:13px}
+ .list-row{gap:8px;padding:11px 0}
+ .row-main strong{font-size:11px}
+ .row-main small{font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+ .amount{font-size:11px}
+ .order-card{padding:14px}
+ .order-header{gap:8px}
+ .order-header h3{font-size:13px}
+ .order-footer{align-items:stretch;flex-wrap:wrap}
+ .order-footer .btn{width:100%}
+ .status{white-space:normal;line-height:1.3}
+ .form-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .field.full{grid-column:auto}
+ .field{gap:6px}
+ .field label,.field>span{font-size:11px}
+ .field input,.field select,.field textarea,.inline-input{font-size:16px;min-height:46px;padding:11px 12px;border-radius:10px}
+ .field textarea{min-height:88px}
+ .form-card{gap:13px}
+ .form-card>.btn{width:100%}
+ .form-actions{gap:8px}
+ .form-actions .btn{flex:1;min-width:0;padding:10px 8px}
+ .order-product{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0}
+ .order-product h3{font-size:12px;line-height:1.4}
+ .quantity{gap:7px}
+ .quantity button{width:40px;height:40px;min-width:40px;padding:0;font-size:20px;border-radius:11px}
+ .quantity strong{min-width:20px;font-size:14px}
+ .item-note{max-width:none}
+ .item-note input{font-size:16px}
+ .order-summary{position:static;border-color:#376553;background:linear-gradient(145deg,#142b28,#101b28)}
+ .order-summary .form-actions{position:sticky;bottom:calc(7px + env(safe-area-inset-bottom));z-index:4;padding:8px;border:1px solid #36584f;border-radius:12px;background:#0d1c1bed;box-shadow:0 8px 26px #0005;backdrop-filter:blur(12px)}
+ .cash-entry{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;padding:13px 0}
+ .cash-entry .row-main{flex:1 1 100%;min-width:0}
+ .cash-entry>.btn{width:100%;min-height:46px}
+ .upgrade{padding:14px;gap:12px}
+ .upgrade h3{font-size:12px}
+ .upgrade p{font-size:10px;line-height:1.45}
+ .upgrade .btn{width:100%}
+ .bar-chart{height:158px;gap:4px}
+ .bar-col{gap:6px}
+ .bar-col b{font-size:8px}
+ .bar-col span{font-size:8px}
+ .data-table{min-width:500px}
+ .table-wrap{margin:0 -3px;padding:0 3px;overscroll-behavior-x:contain}
+ #toast{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;max-width:none;text-align:center}
+}
+/* Compact phones. */
+@media(max-width:380px){
+ .topbar{padding:0 9px}
+ .top-title{max-width:28vw;font-size:12px}
+ .plan-control select{max-width:96px;font-size:10px}
+ .site-link{padding:8px}
+ .main-content{padding-left:10px;padding-right:10px}
+ .table-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .table-card{padding:11px}
+ .table-number{font-size:16px}
+ .kpi-value{font-size:18px}
+ .quick-grid{grid-template-columns:1fr 1fr}
+}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -41,7 +171,7 @@
 </aside>
 <div class="main-wrap">
   <header class="topbar">
-    <div class="top-left"><button class="mobile-menu" type="button" aria-label="Ir para o início" data-action="home">☰</button><div><div class="top-kicker">MesaFlow / Ambiente de demonstração</div><div class="top-title" id="topTitle">Visão geral</div></div></div>
+    <div class="top-left"><button class="mobile-menu" type="button" aria-label="Ir para a visão geral" data-action="home">⌂</button><div><div class="top-kicker">MesaFlow / Ambiente de demonstração</div><div class="top-title" id="topTitle">Visão geral</div></div></div>
     <div class="top-actions">
       <div class="plan-control"><label for="planSelect"><small>Experimentar plano</small><select id="planSelect" aria-label="Selecionar plano"><option value="basico">Básico · R$ 79,90</option><option value="profissional">Profissional · R$ 149,90</option><option value="completo">Completo · R$ 249,90</option><option value="personalizado">Personalizado · Sob consulta</option></select></label></div>
       <a class="site-link" href="./index.html" aria-label="Voltar ao site comercial">← Voltar ao site</a>
@@ -201,9 +331,9 @@ function renderCash(){
  for(let t=1;t<=db.tables;t++){const orders=ordersForTable(t);if(orders.length)tables.push({table:t,orders,total:orders.reduce((s,o)=>s+orderTotal(o),0)})}
  const deliveries=activeOrders().filter(o=>o.channel==="Entrega");
  let html='<div class="grid two-col"><article class="card"><div class="card-head"><h2>Contas por mesa</h2><span class="tag">'+tables.length+' abertas</span></div>';
- html+=tables.length?tables.map(g=>'<div class="list-row"><div class="row-main"><strong>Mesa '+g.table+'</strong><small>'+g.orders.length+' pedido(s) · '+g.orders.map(o=>o.status).join(", ")+'</small><div class="amount" style="margin-top:6px">'+money(g.total)+'</div></div><button class="btn primary" data-action="pay-table" data-table="'+g.table+'" '+(g.orders.some(o=>o.status!=="Entregue")?'disabled title="Aguarde todos os itens serem entregues"':'')+'>Receber</button></div>').join(""):empty("Nenhuma conta aberta","Os pedidos das mesas serão agrupados aqui.");
+ html+=tables.length?tables.map(g=>'<div class="list-row cash-entry"><div class="row-main"><strong>Mesa '+g.table+'</strong><small>'+g.orders.length+' pedido(s) · '+g.orders.map(o=>o.status).join(", ")+'</small><div class="amount" style="margin-top:6px">'+money(g.total)+'</div></div><button class="btn primary" data-action="pay-table" data-table="'+g.table+'" '+(g.orders.some(o=>o.status!=="Entregue")?'disabled title="Aguarde todos os itens serem entregues"':'')+'>Receber</button></div>').join(""):empty("Nenhuma conta aberta","Os pedidos das mesas serão agrupados aqui.");
  html+='</article><article class="card"><div class="card-head"><h2>Pedidos de entrega</h2><span class="tag">'+deliveries.length+' em aberto</span></div>';
- html+=deliveries.length?deliveries.map(o=>'<div class="list-row"><div class="row-main"><strong>'+esc(o.customer||"Cliente")+'</strong><small>'+pill(o.status)+' · '+esc(o.address||"Endereço não informado")+'</small><div class="amount" style="margin-top:6px">'+money(orderTotal(o))+'</div></div><button class="btn primary" data-action="pay-order" data-id="'+o.id+'" '+(o.status!=="Entregue"?'disabled title="Confirme a entrega antes de receber"':'')+'>Receber</button></div>').join(""):empty("Sem entregas pendentes","As contas de delivery aparecerão aqui.");
+ html+=deliveries.length?deliveries.map(o=>'<div class="list-row cash-entry"><div class="row-main"><strong>'+esc(o.customer||"Cliente")+'</strong><small>'+pill(o.status)+' · '+esc(o.address||"Endereço não informado")+'</small><div class="amount" style="margin-top:6px">'+money(orderTotal(o))+'</div></div><button class="btn primary" data-action="pay-order" data-id="'+o.id+'" '+(o.status!=="Entregue"?'disabled title="Confirme a entrega antes de receber"':'')+'>Receber</button></div>').join(""):empty("Sem entregas pendentes","As contas de delivery aparecerão aqui.");
  html+='</article></div><article class="card" style="margin-top:14px"><div class="card-head"><h2>Vendas registradas na demonstração</h2><strong class="amount">'+money(db.sales.reduce((s,x)=>s+x.amount,0))+'</strong></div><p class="muted tiny">Este total inclui dados fictícios iniciais e pagamentos realizados durante o teste.</p></article>';
  return html;
 }
@@ -216,7 +346,7 @@ function renderOrder(){
   return '<div class="order-product"><div><h3>'+p.emoji+' '+esc(p.name)+'</h3><p>'+money(p.price)+'</p></div><div class="quantity"><button class="btn" data-action="qty" data-id="'+p.id+'" data-delta="-1" aria-label="Diminuir">−</button><strong>'+qty+'</strong><button class="btn" data-action="qty" data-id="'+p.id+'" data-delta="1" aria-label="Aumentar">+</button></div>'+(qty?'<div class="field item-note"><label>Observação deste item</label><input data-note="'+p.id+'" maxlength="180" value="'+esc(itemNotes[p.id]||"")+'" placeholder="Ex.: sem cebola, molho à parte"></div>':"")+'</div>';
  }).join("");
  const total=db.products.reduce((s,p)=>s+p.price*(cart[p.id]||0),0);
- return '<div class="grid panel-grid"><article class="card"><div class="card-head"><h2>Adicionar itens</h2><span class="tag">Mesa '+currentTable+'</span></div>'+items+'<div class="field" style="margin-top:15px"><label for="orderNote">Observação geral do pedido</label><textarea id="orderNote" maxlength="500" placeholder="Ex.: entregar todos os itens juntos">'+esc(orderNote)+'</textarea></div></article><article class="card"><div class="card-head"><h2>Resumo do pedido</h2><span class="muted tiny">Conferência</span></div><div class="list">'+db.products.filter(p=>(cart[p.id]||0)>0).map(p=>'<div class="list-row"><div class="row-main"><strong>'+cart[p.id]+' × '+esc(p.name)+'</strong></div><span class="amount">'+money(p.price*cart[p.id])+'</span></div>').join("")+'</div><div class="divider"></div><div class="list-row"><strong>Total</strong><strong class="amount" style="font-size:18px;color:var(--mint)">'+money(total)+'</strong></div><div class="form-actions"><button class="btn" data-action="cancel-order">Cancelar</button><button class="btn primary" data-action="send-order" '+(total<=0?'disabled':'')+'>Enviar para cozinha →</button></div><p class="muted tiny">O pedido aparecerá no painel da cozinha desta demonstração.</p></article></div>';
+ return '<div class="grid panel-grid"><article class="card"><div class="card-head"><h2>Adicionar itens</h2><span class="tag">Mesa '+currentTable+'</span></div>'+items+'<div class="field" style="margin-top:15px"><label for="orderNote">Observação geral do pedido</label><textarea id="orderNote" maxlength="500" placeholder="Ex.: entregar todos os itens juntos">'+esc(orderNote)+'</textarea></div></article><article class="card order-summary"><div class="card-head"><h2>Resumo do pedido</h2><span class="muted tiny">Conferência</span></div><div class="list">'+db.products.filter(p=>(cart[p.id]||0)>0).map(p=>'<div class="list-row"><div class="row-main"><strong>'+cart[p.id]+' × '+esc(p.name)+'</strong></div><span class="amount">'+money(p.price*cart[p.id])+'</span></div>').join("")+'</div><div class="divider"></div><div class="list-row"><strong>Total</strong><strong class="amount" style="font-size:18px;color:var(--mint)">'+money(total)+'</strong></div><div class="form-actions"><button class="btn" data-action="cancel-order">Cancelar</button><button class="btn primary" data-action="send-order" '+(total<=0?'disabled':'')+'>Enviar para cozinha →</button></div><p class="muted tiny">O pedido aparecerá no painel da cozinha desta demonstração.</p></article></div>';
 }
 function renderDeliveries(){
  const orders=activeOrders().filter(o=>o.channel==="Entrega").sort((a,b)=>b.createdAt-a.createdAt);
