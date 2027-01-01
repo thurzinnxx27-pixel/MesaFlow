@@ -123,6 +123,7 @@ function setupMethods() {
 function addToCart(productId) {
   const product = products.find((item) => item.id === productId);
   if (!product) return;
+  if (!cart.has(productId) && cart.size >= 30) return showToast("O pedido pode ter no máximo 30 produtos diferentes.");
   const current = cart.get(productId) || { product, quantity: 0, note: "" };
   if (current.quantity >= 20) return showToast("Limite de 20 unidades por produto.");
   current.quantity += 1;
