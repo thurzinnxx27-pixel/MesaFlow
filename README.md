@@ -6,6 +6,8 @@ Plataforma de gestão para restaurantes. Este repositório contém o site comerc
 
 - Site comercial: https://thurzinnxx27-pixel.github.io/MesaFlow/
 - Demonstração local: https://thurzinnxx27-pixel.github.io/MesaFlow/demo.html
+- Painel inicial (bloqueado até conectar Firebase): https://thurzinnxx27-pixel.github.io/MesaFlow/painel.html
+- Modelo do cardápio público (bloqueado até conectar Firebase): https://thurzinnxx27-pixel.github.io/MesaFlow/cardapio.html?loja=SEU_SLUG
 
 ## Estado real do projeto em 1º de janeiro de 2027
 
@@ -22,7 +24,6 @@ Plataforma de gestão para restaurantes. Este repositório contém o site comerc
 - Projeto Firebase criado e vinculado.
 - Configuração do Firebase Web e App Check no frontend.
 - Fluxo de criação de contas de usuários e convite de funcionários (as contas são criadas manualmente no Firebase Authentication; não existe cadastro público).
-- Convite e gerenciamento de funcionários.
 - O painel inicial publica o cardápio usando publishPublicMenu; ainda faltam ferramentas administrativas completas e gestão de áreas não cobertas pelo MVP.
 - Sincronização real entre salão, cozinha, caixa e delivery.
 - Caixa, pagamentos, estoque por ingredientes, fichas técnicas e relatórios de produção.
