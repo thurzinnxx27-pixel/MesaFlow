@@ -14,7 +14,7 @@ Plataforma de gestão para restaurantes. Este repositório contém o site comerc
 - Página pública cardapio.html com busca, categorias, carrinho e checkout para entrega/retirada; fica bloqueada até receber a configuração Firebase e App Check.
 - Painel painel.html com login, provisionamento de restaurantes para platformAdmin, catálogo, publicação do cardápio e acompanhamento em tempo real dos pedidos.
 - Demonstração interativa com dados fictícios salvos apenas no navegador.
-- Regras Firestore iniciais com isolamento por restaurante e acesso negado por padrão.
+- Regras Firestore iniciais com isolamento por restaurante e acesso negado por padrão; dados de contato da entrega separados dos pedidos exibidos à cozinha.
 - Funções Cloud Functions para criar restaurante, publicar snapshot de cardápio público, receber pedido público com preço calculado no servidor e atualizar status de pedido.
 - Documentação de escopo, dados, configuração, privacidade e preparação comercial.
 
