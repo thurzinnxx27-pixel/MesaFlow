@@ -9,7 +9,7 @@ O repositório agora contém regras e funções de backend, mas **não está con
 3. Registre um aplicativo Web nas configurações do projeto.
 4. Habilite Authentication por e-mail e senha.
 5. Crie o banco Cloud Firestore em modo de produção.
-6. Escolha a região do banco com cuidado: a localização do Firestore não pode ser trocada depois da criação.
+6. Escolha `southamerica-east1` (São Paulo) para o Firestore, alinhada à região das funções. A localização do banco não pode ser trocada depois da criação.
 7. Ative App Check para o aplicativo Web e configure reCAPTCHA v3 antes de liberar as funções. Copie apiKey, authDomain, projectId e appId para firebase-config.js e informe a chave pública do reCAPTCHA v3 em appCheckSiteKey.
 
 Não habilite leitura ou gravação pública no Firestore.
@@ -24,12 +24,27 @@ Não habilite leitura ou gravação pública no Firestore.
 6. Na pasta functions, execute npm install.
 7. Faça primeiro os testes locais; só depois publique.
 
+## 2.1 Criar o administrador da plataforma
+
+1. Crie uma conta de acesso para você em Firebase Authentication (e-mail/senha). Não habilite cadastro público na aplicação.
+2. Copie o UID dessa conta.
+3. Autentique o Google Cloud SDK com permissão de administrador do projeto, por exemplo no Cloud Shell ou com `gcloud auth application-default login`.
+4. Na raiz do repositório, execute:
+
+    cd functions
+    npm install
+    GCLOUD_PROJECT=SEU_PROJECT_ID node scripts/set-platform-admin.js SEU_UID
+
+5. Saia e entre novamente no painel para renovar o token com a permissão `platformAdmin`.
+
+O script concede um privilégio administrativo de plataforma. Nunca execute para funcionários ou proprietários de restaurantes. O usuário do proprietário também deve ser criado em Authentication; copie o UID e use o painel para provisionar o restaurante. O painel não possui cadastro público.
+
 Comandos úteis:
 
     firebase use --add
     firebase emulators:start
     firebase deploy --only firestore:rules
-    firebase deploy --only functions
+    firebase deploy --only functions,firestore:rules,firestore:indexes
 
 ## 3. Faturamento e limites
 
@@ -45,7 +60,7 @@ O plano Blaze não significa custo fixo zero garantido. Há quotas sem custo, ma
 
 ## 4. Configuração do aplicativo Web
 
-A página cardapio.html usa o SDK modular Firebase JavaScript 13.5.1 via CDN. A configuração web do Firebase (apiKey, authDomain, projectId, appId) identifica o aplicativo e pode estar no frontend. Ela não substitui regras de segurança. Nunca publicar:
+As páginas `painel.html` e `cardapio.html` usam o SDK modular Firebase JavaScript 13.5.1 via CDN. O painel permite login, criação de ambiente pelo administrador da plataforma, cadastro de produtos, publicação do cardápio e acompanhamento de pedidos; somente depois da configuração poderá se conectar. A configuração web do Firebase (apiKey, authDomain, projectId, appId) identifica o aplicativo e pode estar no frontend. Ela não substitui regras de segurança. Nunca publicar:
 - Chave privada de service account.
 - Arquivo JSON de service account.
 - Senhas ou tokens administrativos.
@@ -61,6 +76,7 @@ As funções usam a identidade de serviço do Firebase Admin SDK no ambiente do 
 - Testar preço alterado no navegador: o servidor deve continuar usando o preço oficial publicado.
 - Testar quantidade inválida, produto inexistente e entrega desativada.
 - Testar App Check com tokens válidos e inválidos.
+- Testar o painel em `painel.html` com administrador da plataforma, proprietário e perfis operacionais.
 - Simular pedidos em dois dispositivos e conferir a fila da cozinha.
 - Configurar backup e testar restauração.
 
