@@ -65,6 +65,14 @@ A criação do primeiro restaurante e do proprietário é feita pela função cr
 ### publicMenus/{slug}/products/{productId}
 Snapshot público e somente leitura de nome, descrição, categoria, imagem, preço em centavos e posição do produto. O navegador não pode alterar esse snapshot.
 
+### orderContacts/{orderId}
+- orderId: string
+- phone: string
+- address: string (vazio para retirada)
+- createdAt: timestamp
+
+Telefone e endereço são dados privados e só podem ser lidos por proprietário, gerente ou entregador. A cozinha lê somente a fila operacional sem esses campos.
+
 ### orders/{orderId}
 - source: publicMenu ou origem interna identificada
 - channel: delivery ou pickup para pedidos públicos
