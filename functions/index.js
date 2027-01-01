@@ -148,6 +148,22 @@ exports.publishPublicMenu = onCall(
       fail("resource-exhausted", "O cardápio excedeu o limite seguro de publicação. Reduza a quantidade de produtos.");
     }
 
+    // Claim the slug transactionally to prevent two restaurants from publishing to it.
+    await db.runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(menuRef);
+      if (snapshot.exists && snapshot.data().restaurantId !== restaurantId) {
+        fail("already-exists", "Este endereço de cardápio já está sendo utilizado.");
+      }
+      if (!snapshot.exists) {
+        transaction.create(menuRef, {
+          slug,
+          restaurantId,
+          isPublished: false,
+          createdAt: FieldValue.serverTimestamp()
+        });
+      }
+    });
+
     const batch = db.batch();
     existingProducts.docs.forEach((doc) => batch.delete(doc.ref));
 
@@ -257,6 +273,14 @@ exports.createPublicOrder = onCall(
     const orderRef = db.collection("restaurants").doc(menu.restaurantId).collection("orders").doc();
 
     const result = await db.runTransaction(async (transaction) => {
+      const freshMenuSnap = await transaction.get(menuRef);
+      if (!freshMenuSnap.exists) fail("not-found", "Este cardápio não foi encontrado.");
+      const freshMenu = freshMenuSnap.data();
+      if (freshMenu.isPublished !== true || freshMenu.acceptingOrders !== true || freshMenu.restaurantId !== menu.restaurantId) {
+        fail("failed-precondition", "Este estabelecimento pausou ou alterou o cardápio. Atualize a página.");
+      }
+      if (channel === "delivery" && freshMenu.deliveryEnabled !== true) fail("failed-precondition", "A entrega não está disponível neste cardápio.");
+      if (channel === "pickup" && freshMenu.pickupEnabled !== true) fail("failed-precondition", "A retirada não está disponível neste cardápio.");
       const productSnaps = await transaction.getAll(...productRefs);
       let subtotalCents = 0;
 
@@ -286,7 +310,7 @@ exports.createPublicOrder = onCall(
         fail("invalid-argument", "O total do pedido é inválido.");
       }
 
-      const deliveryFeeCents = channel === "delivery" ? Number(menu.deliveryFeeCents || 0) : 0;
+      const deliveryFeeCents = channel === "delivery" ? Number(freshMenu.deliveryFeeCents || 0) : 0;
       if (!validMoney(deliveryFeeCents)) fail("failed-precondition", "A taxa de entrega deste cardápio está inválida.");
 
       const totalCents = subtotalCents + deliveryFeeCents;
