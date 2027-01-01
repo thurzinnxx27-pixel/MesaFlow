@@ -24,7 +24,7 @@ Os valores devem ser revistos depois dos pilotos. Não oferecer plano anual, des
 
 ### Profissional — R$ 129,90/mês
 - Tudo do Básico.
-- Cardápio digital público com endereço próprio e QR Code.
+- Cardápio digital público com endereço próprio.
 - Pedidos online de retirada e entrega própria.
 - Pedidos recebidos automaticamente na fila da cozinha.
 - Taxa de entrega configurável.
@@ -46,6 +46,8 @@ Os valores devem ser revistos depois dos pilotos. Não oferecer plano anual, des
 - Regras específicas de operação.
 
 **Importante:** integração fiscal, emissão de NFC-e/NF-e, integração nativa com iFood/Rappi, pagamentos online, roteirização de entregadores, funcionamento offline, aplicativo nativo e suporte 24 horas não fazem parte da promessa de lançamento. Só poderão ser anunciados quando forem implementados, homologados e suportados.
+
+A geração automática de QR Code ainda não foi adicionada ao painel. Enquanto isso, o endereço público pode ser copiado; não divulgar a função de QR Code como incluída até implementar e testar a geração/ impressão.
 
 ## Condições comerciais que precisam ser fechadas
 
