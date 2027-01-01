@@ -87,7 +87,7 @@ function renderOrders(orders){
   const timestamp=order.createdAt?.toDate?order.createdAt.toDate().toLocaleString("pt-BR"):"Agora";
   return '<article class="order"><div class="order-top"><div><h3>Pedido #'+escapeHtml(order.id.slice(-6))+' · '+(order.channel==="delivery"?"Entrega":"Retirada")+'</h3>'
    +'<small>'+escapeHtml(customer.name||"Cliente")+' · '+escapeHtml(timestamp)+'</small></div><span class="tag">'+escapeHtml(statusNames[order.status]||order.status||"Sem status")+'</span></div>'
-   +'<div class="muted" style="font-size:11px;margin-top:6px">'+escapeHtml(customer.phone||"")+(customer.address?" · "+escapeHtml(customer.address):"")+'</div>'
+   +'<div class="muted" style="font-size:11px;margin-top:6px">'+escapeHtml(contact.phone||"")+(contact.address?" · "+escapeHtml(contact.address):"")+'</div>'
    +'<div class="order-items">'+(lines||'<small>Sem itens registrados.</small>')+'</div>'
    +(order.note?'<div class="order-note">Observação: '+escapeHtml(order.note)+'</div>':"")
    +'<div class="order-bottom"><strong class="amount">'+money(order.totalCents)+'</strong><div class="row">'+actions+'</div></div></article>';
@@ -115,7 +115,7 @@ function attachWorkspaceListeners(){
 async function connectRestaurant(id){
  const restaurantId=String(id||"").trim();
  if(!restaurantId)return;
- clearListeners();currentRestaurantId=restaurantId;
+ clearListeners();currentRestaurantId=restaurantId;orderContacts={};currentOrders=[];
  setFeedback("#connectFeedback","Verificando acesso...");
  $("#workspace").hidden=true;
  try{
