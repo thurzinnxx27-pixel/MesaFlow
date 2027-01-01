@@ -28,7 +28,8 @@ Os valores devem ser revistos depois dos pilotos. Não oferecer plano anual, des
 - Pedidos online de retirada e entrega própria.
 - Pedidos recebidos automaticamente na fila da cozinha.
 - Taxa de entrega configurável.
-- Controle simples de estoque por produto.
+- Controle simples de estoque por produto nos pedidos feitos pelo cardápio online.
+- Baixa automática desse estoque nos pedidos online de entrega e retirada.
 - Relatórios operacionais básicos.
 
 ### Completo — R$ 179,90/mês
@@ -56,6 +57,8 @@ Antes de receber pagamentos, definir por escrito:
 5. Forma de cobrança, vencimento, cancelamento e reembolso.
 6. Política de backup, exportação e retenção de dados.
 7. Regras para reajuste e mudança de plano.
+
+O estoque simples desta etapa só baixa produtos vendidos pelo cardápio online. Ainda não há baixa integrada com pedidos lançados no salão. O estoque por ficha técnica/ingrediente permanece evolução futura, não uma função disponível no piloto.
 
 A implantação inicial pode exigir configuração do cardápio, mesas, categorias, produtos e treinamento. Não prometer configuração ilimitada dentro de uma mensalidade baixa. Orçar separadamente qualquer trabalho fora do escopo padrão.
 
