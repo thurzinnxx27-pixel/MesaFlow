@@ -6,8 +6,8 @@ export const firebaseConfig = {
   appId: "1:263716075086:web:81997ff5bbda02bad3351f"
 };
 
-// Cadastre o domínio do site no App Check e informe a chave reCAPTCHA v3.
-export const appCheckSiteKey = "";
+// Cadastre o domínio do site no App Check e informe a chave reCAPTCHA Enterprise (Fraud Defense).
+export const appCheckSiteKey = "6LfrllYuAAAAANnzhqeHrlrEGjXRAdNNUWNpud9l";
 
 export const firebaseConfigured =
   Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain
