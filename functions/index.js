@@ -147,11 +147,14 @@ exports.publishPublicMenu = onCall(
     const productsSnap = await restaurantRef.collection("products")
       .where("active", "==", true)
       .where("visibleOnline", "==", true)
-      .limit(MAX_PUBLIC_PRODUCTS)
+      .limit(MAX_PUBLIC_PRODUCTS + 1)
       .get();
 
     if (productsSnap.empty) {
       fail("failed-precondition", "Cadastre e marque como visível pelo menos um produto antes de publicar.");
+    }
+    if (productsSnap.size > MAX_PUBLIC_PRODUCTS) {
+      fail("resource-exhausted", "O limite é de " + MAX_PUBLIC_PRODUCTS + " produtos por cardápio público.");
     }
 
     const deliveryEnabled = data.deliveryEnabled === true;
@@ -166,7 +169,9 @@ exports.publishPublicMenu = onCall(
     }
 
     const existingProducts = await menuRef.collection("products").get();
-    if (existingProducts.size + productsSnap.size + 1 > 500) {
+    const newProductIds = new Set(productsSnap.docs.map((productDoc) => productDoc.id));
+    const productsToDelete = existingProducts.docs.filter((productDoc) => !newProductIds.has(productDoc.id));
+    if (productsToDelete.length + productsSnap.size + 1 > 500) {
       fail("resource-exhausted", "O cardápio excedeu o limite seguro de publicação. Reduza a quantidade de produtos.");
     }
 
@@ -187,7 +192,7 @@ exports.publishPublicMenu = onCall(
     });
 
     const batch = db.batch();
-    existingProducts.docs.forEach((doc) => batch.delete(doc.ref));
+    productsToDelete.forEach((doc) => batch.delete(doc.ref));
 
     productsSnap.docs.forEach((productDoc) => {
       const product = productDoc.data();
