@@ -59,6 +59,11 @@ service cloud.firestore {
         allow create, update, delete: if false;
       }
 
+      match /orderContacts/{orderId} {
+        allow read: if hasRole(restaurantId, ['owner', 'manager', 'driver']);
+        allow create, update, delete: if false;
+      }
+
       match /customers/{customerId} {
         allow read: if hasRole(restaurantId, ['owner', 'manager', 'cashier']);
         allow create, update: if hasRole(restaurantId, ['owner', 'manager', 'cashier']);
