@@ -291,7 +291,8 @@ exports.createPublicOrder = onCall(
       fail("failed-precondition", "A retirada não está disponível neste cardápio.");
     }
 
-    const productRefs = requestedItems.map((item) => menuRef.collection("products").doc(item.productId));
+    const publishedProductRefs = requestedItems.map((item) => menuRef.collection("products").doc(item.productId));
+    const privateProductRefs = requestedItems.map((item) => db.doc("restaurants/" + menu.restaurantId + "/products/" + item.productId));
     const orderRef = db.collection("restaurants").doc(menu.restaurantId).collection("orders").doc();
 
     const result = await db.runTransaction(async (transaction) => {
@@ -303,15 +304,33 @@ exports.createPublicOrder = onCall(
       }
       if (channel === "delivery" && freshMenu.deliveryEnabled !== true) fail("failed-precondition", "A entrega não está disponível neste cardápio.");
       if (channel === "pickup" && freshMenu.pickupEnabled !== true) fail("failed-precondition", "A retirada não está disponível neste cardápio.");
-      const productSnaps = await transaction.getAll(...productRefs);
+      const productSnaps = await transaction.getAll(...publishedProductRefs, ...privateProductRefs);
       let subtotalCents = 0;
+      const stockUpdates = [];
 
       const orderItems = requestedItems.map((requested, index) => {
-        const snap = productSnaps[index];
-        if (!snap.exists) fail("not-found", "Um produto não está mais disponível.");
-        const product = snap.data();
-        if (product.active !== true || !validMoney(product.priceCents) || product.priceCents <= 0) {
-          fail("failed-precondition", "Um produto não está disponível para venda.");
+        const publishedSnap = productSnaps[index];
+        const privateSnap = productSnaps[index + requestedItems.length];
+        if (!publishedSnap.exists || !privateSnap.exists) {
+          fail("not-found", "Um produto foi removido do catálogo. Atualize o cardápio.");
+        }
+
+        const publishedProduct = publishedSnap.data();
+        const product = privateSnap.data();
+        if (product.active !== true || product.visibleOnline !== true
+          || publishedProduct.active !== true
+          || !validMoney(product.priceCents) || product.priceCents <= 0) {
+          fail("failed-precondition", "Um produto não está mais disponível. Atualize o cardápio.");
+        }
+        if (publishedProduct.priceCents !== product.priceCents) {
+          fail("failed-precondition", "O preço de um produto mudou. Atualize o cardápio e confira o pedido.");
+        }
+
+        if (product.trackStock === true) {
+          if (!Number.isInteger(product.stockQuantity) || product.stockQuantity < requested.quantity) {
+            fail("failed-precondition", "Estoque insuficiente para " + product.name + ".");
+          }
+          stockUpdates.push({ ref: privateProductRefs[index], quantity: product.stockQuantity - requested.quantity });
         }
 
         const lineTotal = product.priceCents * requested.quantity;
@@ -339,6 +358,10 @@ exports.createPublicOrder = onCall(
       if (!Number.isSafeInteger(totalCents)) fail("invalid-argument", "O total do pedido excedeu o limite.");
 
       const contactRef = db.doc("restaurants/" + menu.restaurantId + "/orderContacts/" + orderRef.id);
+      stockUpdates.forEach((stock) => {
+        transaction.update(stock.ref, { stockQuantity: stock.quantity, updatedAt: FieldValue.serverTimestamp() });
+      });
+
       transaction.create(orderRef, {
         source: "publicMenu",
         channel: channel === "delivery" ? "delivery" : "pickup",
