@@ -70,20 +70,32 @@ exports.createRestaurant = onCall(
   async (request) => {
     const uid = requireAuth(request);
     requireAppCheck(request);
-    const name = requiredText(request.data && request.data.name, "Nome do restaurante", 100);
+    if (request.auth.token.platformAdmin !== true) {
+      fail("permission-denied", "Somente o administrador da MesaFlow pode criar ambientes de restaurantes.");
+    }
+
+    const data = request.data || {};
+    const name = requiredText(data.name, "Nome do restaurante", 100);
+    const ownerUid = requiredText(data.ownerUid, "Usuário responsável", 128);
+    try {
+      await admin.auth().getUser(ownerUid);
+    } catch (error) {
+      fail("not-found", "O usuário responsável ainda não existe no Firebase Authentication.");
+    }
+
     const restaurantRef = db.collection("restaurants").doc();
     const now = FieldValue.serverTimestamp();
 
     await db.runTransaction(async (transaction) => {
       transaction.create(restaurantRef, {
         name,
-        ownerUid: uid,
+        ownerUid,
         status: "pilot",
         createdAt: now,
         updatedAt: now
       });
-      transaction.create(restaurantRef.collection("members").doc(uid), {
-        uid,
+      transaction.create(restaurantRef.collection("members").doc(ownerUid), {
+        uid: ownerUid,
         role: "owner",
         active: true,
         createdAt: now
@@ -355,6 +367,18 @@ exports.updateOrderStatus = onCall(
     const membership = await getMembership(restaurantId, uid);
     if (!["owner", "manager", "kitchen", "cashier", "waiter", "driver"].includes(membership.role)) {
       fail("permission-denied", "Seu perfil não pode atualizar pedidos.");
+    }
+
+    const roleTransitions = {
+      owner: allowedStatuses,
+      manager: allowedStatuses,
+      kitchen: ["preparing", "ready"],
+      waiter: ["preparing", "delivered"],
+      cashier: ["delivered", "cancelled"],
+      driver: ["out_for_delivery", "delivered"]
+    };
+    if (!(roleTransitions[membership.role] || []).includes(nextStatus)) {
+      fail("permission-denied", "Seu perfil não pode executar esta mudança de status.");
     }
 
     const orderRef = db.doc("restaurants/" + restaurantId + "/orders/" + orderId);
