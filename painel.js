@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, getIdTokenResult } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js";
 import { firebaseConfig, appCheckSiteKey, firebaseConfigured } from "./firebase-config.js";
 
@@ -102,12 +102,12 @@ function attachWorkspaceListeners(){
   renderProducts();$("#connectionStatus").textContent="Conectado";$("#connectionStatus").style.color="var(--mint)";
  },(error)=>notice("Erro ao carregar produtos: "+error.message,"error"));
  if(["owner","manager","driver"].includes(currentMembership?.role)){
-  stopContacts=onSnapshot(collection(db,"restaurants",currentRestaurantId,"orderContacts"),(snapshot)=>{
+  stopContacts=onSnapshot(query(collection(db,"restaurants",currentRestaurantId,"orderContacts"),orderBy("createdAt","desc"),limit(50)),(snapshot)=>{
    orderContacts=Object.fromEntries(snapshot.docs.map((item)=>[item.id,item.data()]));
    renderOrders(currentOrders);
   },(error)=>notice("Erro ao carregar dados privados de entrega: "+error.message,"error"));
  } else { orderContacts={}; }
- stopOrders=onSnapshot(query(collection(db,"restaurants",currentRestaurantId,"orders"),orderBy("createdAt","desc")),(snapshot)=>{
+ stopOrders=onSnapshot(query(collection(db,"restaurants",currentRestaurantId,"orders"),orderBy("createdAt","desc"),limit(50)),(snapshot)=>{
   currentOrders=snapshot.docs.map((item)=>({id:item.id,...item.data()}));
   renderOrders(currentOrders);
   $("#connectionStatus").textContent="Pedidos sincronizados";$("#connectionStatus").style.color="var(--mint)";
