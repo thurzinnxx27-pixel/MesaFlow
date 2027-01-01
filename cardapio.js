@@ -1,0 +1,275 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
+import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js";
+import { firebaseConfig, appCheckSiteKey, firebaseConfigured } from "./firebase-config.js";
+
+const $ = (selector) => document.querySelector(selector);
+const money = (cents) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((Number(cents) || 0) / 100);
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[ch]));
+const slug = new URLSearchParams(location.search).get("loja") || "";
+const cart = new Map();
+let menu = null;
+let products = [];
+let selectedCategory = "Todas";
+let createOrder = null;
+
+function showStatus(message, isError = false) {
+  const node = $("#status");
+  node.hidden = false;
+  node.classList.toggle("error", isError);
+  node.textContent = message;
+  $("#menuLayout").hidden = true;
+}
+function hideStatus() {
+  $("#status").hidden = true;
+  $("#menuLayout").hidden = false;
+}
+function showToast(message) {
+  let node = $(".toast");
+  if (!node) {
+    node = document.createElement("div");
+    node.className = "toast";
+    node.setAttribute("role", "status");
+    document.body.appendChild(node);
+  }
+  node.textContent = message;
+  node.hidden = false;
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => { node.hidden = true; }, 2600);
+}
+function categoryList() {
+  return ["Todas", ...new Set(products.map((p) => p.category).filter(Boolean).sort((a, b) => a.localeCompare(b, "pt-BR")))];
+}
+function renderCategories() {
+  $("#categories").innerHTML = categoryList().map((category) =>
+    '<button type="button" class="category ' + (category === selectedCategory ? "active" : "")
+      + '" data-category="' + escapeHtml(category) + '">' + escapeHtml(category) + "</button>"
+  ).join("");
+}
+function renderProducts() {
+  const query = $("#search").value.trim().toLocaleLowerCase("pt-BR");
+  const filtered = products.filter((product) => {
+    const matchesCategory = selectedCategory === "Todas" || product.category === selectedCategory;
+    const matchesQuery = (product.name + " " + (product.description || "")).toLocaleLowerCase("pt-BR").includes(query);
+    return matchesCategory && matchesQuery;
+  });
+
+  $("#products").innerHTML = filtered.map((product) => {
+    const image = typeof product.imageUrl === "string" && /^https:\/\//i.test(product.imageUrl)
+      ? '<img loading="lazy" src="' + escapeHtml(product.imageUrl) + '" alt="' + escapeHtml(product.name) + '">'
+      : '<div class="placeholder" aria-hidden="true">M</div>';
+    return '<article class="product">' + image
+      + '<h3>' + escapeHtml(product.name) + '</h3>'
+      + '<p>' + escapeHtml(product.description || product.category || "Preparado pelo estabelecimento.") + '</p>'
+      + '<div class="product-bottom"><span class="price">' + money(product.priceCents) + '</span>'
+      + '<button type="button" class="add" data-add="' + escapeHtml(product.id) + '">Adicionar</button></div></article>';
+  }).join("") || '<p class="fine">Nenhum produto encontrado nesta busca.</p>';
+}
+function getTotals(channel = selectedChannel()) {
+  const subtotal = [...cart.values()].reduce((sum, item) => sum + item.product.priceCents * item.quantity, 0);
+  const deliveryFee = channel === "delivery" ? Number(menu.deliveryFeeCents || 0) : 0;
+  return { subtotal, deliveryFee, total: subtotal + deliveryFee };
+}
+function selectedChannel() {
+  return document.querySelector('input[name="channel"]:checked')?.value || (menu.deliveryEnabled ? "delivery" : "pickup");
+}
+function renderCart() {
+  const totalItems = [...cart.values()].reduce((sum, item) => sum + item.quantity, 0);
+  $("#cartCount").textContent = totalItems + (totalItems === 1 ? " item" : " itens");
+  $("#cartEmpty").hidden = cart.size > 0;
+  $("#cartList").innerHTML = [...cart.entries()].map(([id, item]) =>
+    '<div class="cart-item" data-cart-item="' + escapeHtml(id) + '"><div class="cart-item-top"><strong>'
+    + escapeHtml(item.product.name) + '</strong><small>' + money(item.product.priceCents * item.quantity)
+    + '</small></div><div class="cart-actions"><button type="button" class="step" data-step="-1" aria-label="Diminuir">−</button>'
+    + '<span class="qty">' + item.quantity + '</span><button type="button" class="step" data-step="1" aria-label="Aumentar">+</button>'
+    + '<button type="button" class="remove" data-remove="' + escapeHtml(id) + '">Remover</button></div>'
+    + '<input data-note="' + escapeHtml(id) + '" aria-label="Observação para ' + escapeHtml(item.product.name)
+    + '" maxlength="160" placeholder="Observação deste item (opcional)" style="width:100%;margin-top:8px;border:1px solid var(--line);background:#142232;color:var(--text);border-radius:9px;padding:8px 9px;font-size:11px">'
+    + '</div>'
+  ).join("");
+
+  for (const [id, item] of cart) {
+    const field = document.querySelector('[data-note="' + CSS.escape(id) + '"]');
+    if (field) field.value = item.note;
+  }
+
+  updateSummary();
+  $("#openCheckout").disabled = cart.size === 0;
+}
+function updateSummary() {
+  const channel = selectedChannel();
+  const totals = getTotals(channel);
+  $("#subtotal").textContent = money(totals.subtotal);
+  $("#fee").textContent = money(totals.deliveryFee);
+  $("#feeRow").hidden = channel !== "delivery";
+  $("#total").textContent = money(totals.total);
+  $("#checkoutSummary").innerHTML = '<div class="summary-row"><span>Subtotal</span><strong>' + money(totals.subtotal)
+    + '</strong></div><div class="summary-row"><span>Taxa de entrega</span><strong>' + money(totals.deliveryFee)
+    + '</strong></div><div class="summary-row total"><span>Total</span><strong>' + money(totals.total) + '</strong></div>';
+}
+function setupMethods() {
+  const methods = [];
+  if (menu.deliveryEnabled) methods.push(["delivery", "Entrega"]);
+  if (menu.pickupEnabled) methods.push(["pickup", "Retirada no local"]);
+  $("#methodOptions").innerHTML = methods.map(([value, label], index) =>
+    '<label><input type="radio" name="channel" value="' + value + '" ' + (index === 0 ? "checked" : "") + '> ' + label + '</label>'
+  ).join("");
+  $("#addressField").hidden = selectedChannel() !== "delivery";
+}
+function addToCart(productId) {
+  const product = products.find((item) => item.id === productId);
+  if (!product) return;
+  const current = cart.get(productId) || { product, quantity: 0, note: "" };
+  if (current.quantity >= 20) return showToast("Limite de 20 unidades por produto.");
+  current.quantity += 1;
+  cart.set(productId, current);
+  renderCart();
+  showToast("Produto adicionado ao pedido.");
+}
+
+async function start() {
+  if (!slug || !/^[a-z0-9-]{3,48}$/.test(slug)) {
+    showStatus("Este link de cardápio está incompleto ou inválido.", true);
+    return;
+  }
+  if (!firebaseConfigured) {
+    showStatus("O cardápio está preparado, mas ainda não foi conectado ao Firebase. O estabelecimento poderá divulgar o link depois da configuração técnica.", true);
+    return;
+  }
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(appCheckSiteKey),
+      isTokenAutoRefreshEnabled: true
+    });
+    const firestore = getFirestore(app);
+    const functions = getFunctions(app, "southamerica-east1");
+    createOrder = httpsCallable(functions, "createPublicOrder");
+
+    const menuSnap = await getDoc(doc(firestore, "publicMenus", slug));
+    if (!menuSnap.exists() || menuSnap.data().isPublished !== true) {
+      showStatus("Este cardápio não está publicado ou não foi encontrado.", true);
+      return;
+    }
+    menu = menuSnap.data();
+    if (menu.acceptingOrders !== true) {
+      showStatus("Este estabelecimento está com os pedidos online pausados.", true);
+      return;
+    }
+
+    const productsSnap = await getDocs(collection(firestore, "publicMenus", slug, "products"));
+    products = productsSnap.docs.map((snapshot) => ({ id: snapshot.id, ...snapshot.data() }))
+      .filter((product) => product.active === true && Number.isSafeInteger(product.priceCents) && product.priceCents > 0)
+      .sort((a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0));
+
+    if (!products.length) {
+      showStatus("O estabelecimento ainda não publicou produtos neste cardápio.", true);
+      return;
+    }
+
+    $("#restaurantName").textContent = menu.restaurantName || "Cardápio";
+    $("#restaurantSubtitle").textContent = "Escolha seus produtos e envie seu pedido diretamente ao estabelecimento.";
+    document.title = (menu.restaurantName || "Cardápio") + " | MesaFlow";
+    setupMethods();
+    renderCategories();
+    renderProducts();
+    renderCart();
+    hideStatus();
+  } catch (error) {
+    console.error(error);
+    showStatus("Não foi possível carregar este cardápio agora. Tente novamente mais tarde.", true);
+  }
+}
+
+$("#search").addEventListener("input", renderProducts);
+$("#categories").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-category]");
+  if (!button) return;
+  selectedCategory = button.dataset.category;
+  renderCategories();
+  renderProducts();
+});
+$("#products").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-add]");
+  if (button) addToCart(button.dataset.add);
+});
+$("#cartList").addEventListener("click", (event) => {
+  const row = event.target.closest("[data-cart-item]");
+  if (!row) return;
+  const id = row.dataset.cartItem;
+  const item = cart.get(id);
+  if (!item) return;
+  if (event.target.matches("[data-remove]")) cart.delete(id);
+  if (event.target.matches("[data-step]")) {
+    item.quantity += Number(event.target.dataset.step);
+    if (item.quantity <= 0) cart.delete(id);
+    else if (item.quantity > 20) item.quantity = 20;
+    else cart.set(id, item);
+  }
+  renderCart();
+});
+$("#cartList").addEventListener("input", (event) => {
+  const id = event.target.dataset.note;
+  if (id && cart.has(id)) cart.get(id).note = event.target.value;
+});
+$("#openCheckout").addEventListener("click", () => {
+  if (!cart.size) return;
+  $("#checkoutFeedback").textContent = "";
+  $("#checkoutDialog").showModal();
+});
+$("#closeCheckout").addEventListener("click", () => $("#checkoutDialog").close());
+$("#methodOptions").addEventListener("change", () => {
+  $("#addressField").hidden = selectedChannel() !== "delivery";
+  $("#address").required = selectedChannel() === "delivery";
+  updateSummary();
+});
+$("#checkoutForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!cart.size || !createOrder) return;
+  const form = new FormData(event.currentTarget);
+  const channel = selectedChannel();
+  const button = $("#submitOrder");
+  button.disabled = true;
+  button.textContent = "Enviando pedido...";
+  $("#checkoutFeedback").textContent = "";
+
+  try {
+    const result = await createOrder({
+      slug,
+      customerName: String(form.get("customerName") || "").trim(),
+      phone: String(form.get("phone") || "").trim(),
+      channel,
+      address: channel === "delivery" ? String(form.get("address") || "").trim() : "",
+      note: String(form.get("note") || "").trim(),
+      items: [...cart.entries()].map(([productId, item]) => ({
+        productId,
+        quantity: item.quantity,
+        note: item.note
+      }))
+    });
+    const data = result.data;
+    cart.clear();
+    renderCart();
+    $("#checkoutDialog").close();
+    const confirmation = document.createElement("div");
+    confirmation.className = "status";
+    confirmation.innerHTML = "<strong>Pedido recebido!</strong><br>Pedido #" + escapeHtml(String(data.orderId).slice(-6))
+      + " · Total " + money(data.totalCents) + "<br>O estabelecimento recebeu seu pedido. Combine o pagamento diretamente com ele.";
+    $("#status").replaceWith(confirmation);
+    confirmation.id = "status";
+    confirmation.hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (error) {
+    console.error(error);
+    $("#checkoutFeedback").textContent = error?.message || "Não foi possível enviar o pedido. Tente novamente.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enviar pedido";
+  }
+});
+
+start();
