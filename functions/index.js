@@ -338,7 +338,7 @@ exports.createPublicOrder = onCall(
           if (!Number.isInteger(product.stockQuantity) || product.stockQuantity < requested.quantity) {
             fail("failed-precondition", "Estoque insuficiente para " + product.name + ".");
           }
-          stockUpdates.push({ ref: privateProductRefs[index], quantity: product.stockQuantity - requested.quantity });
+          stockUpdates.push({ ref: privateProductRefs[index], productId: requested.productId, before: product.stockQuantity, quantity: product.stockQuantity - requested.quantity });
         }
 
         const lineTotal = product.priceCents * requested.quantity;
@@ -368,6 +368,16 @@ exports.createPublicOrder = onCall(
       const contactRef = db.doc("restaurants/" + menu.restaurantId + "/orderContacts/" + orderRef.id);
       stockUpdates.forEach((stock) => {
         transaction.update(stock.ref, { stockQuantity: stock.quantity, updatedAt: FieldValue.serverTimestamp() });
+        const movementRef = db.collection("restaurants").doc(menu.restaurantId).collection("inventoryMovements").doc();
+        transaction.create(movementRef, {
+          productId: stock.productId,
+          orderId: orderRef.id,
+          source: "publicMenu",
+          delta: stock.quantity - stock.before,
+          quantityBefore: stock.before,
+          quantityAfter: stock.quantity,
+          createdAt: FieldValue.serverTimestamp()
+        });
       });
 
       transaction.create(orderRef, {
