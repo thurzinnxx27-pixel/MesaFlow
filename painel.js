@@ -165,13 +165,14 @@ function setupEvents(){
   const formElement=event.currentTarget;
   const form=new FormData(formElement),price=Number(form.get("price"));
   if(!Number.isFinite(price)||price<=0||price>1000000){setFeedback("#productFeedback","Informe um preço válido.");return;}
+  if(!Number.isInteger(stockQuantity)||stockQuantity<0||stockQuantity>1000000){setFeedback("#productFeedback","Informe um estoque inteiro entre 0 e 1.000.000.");return;}
   const imageUrl=String(form.get("imageUrl")||"").trim();
   if(imageUrl&&!/^https:\/\//i.test(imageUrl)){setFeedback("#productFeedback","A imagem precisa usar um endereço HTTPS.");return;}
   try{
    await addDoc(collection(db,"restaurants",currentRestaurantId,"products"),{
     name:String(form.get("name")).trim(),priceCents:Math.round(price*100),
     category:String(form.get("category")||"").trim(),description:String(form.get("description")||"").trim(),
-    imageUrl,active:form.has("active"),visibleOnline:form.has("visibleOnline"),
+    imageUrl,active:form.has("active"),visibleOnline:form.has("visibleOnline"),trackStock,stockQuantity,
     sortOrder:currentProducts.length,createdAt:serverTimestamp(),updatedAt:serverTimestamp()
    });
    formElement.reset();$("#productForm").elements.active.checked=true;$("#productForm").elements.visibleOnline.checked=true;
@@ -183,14 +184,15 @@ function setupEvents(){
   const id=card.dataset.product,ref=doc(db,"restaurants",currentRestaurantId,"products",id);
   if(event.target.closest("[data-save-product]")){
    const val=(name)=>card.querySelector('[data-field="'+name+'"]');
-   const price=Number(val("price").value),name=val("name").value.trim(),imageUrl=val("imageUrl").value.trim();
+   const price=Number(val("price").value),name=val("name").value.trim(),imageUrl=val("imageUrl").value.trim(),stockQuantity=Number(val("stockQuantity").value),trackStock=val("trackStock").checked;
    if(!name||!Number.isFinite(price)||price<=0||price>1000000){notice("Confira nome e preço do produto.","error");return;}
+   if(!Number.isInteger(stockQuantity)||stockQuantity<0||stockQuantity>1000000){notice("O estoque precisa ser um número inteiro entre 0 e 1.000.000.","error");return;}
    if(imageUrl&&!/^https:\/\//i.test(imageUrl)){notice("A imagem precisa usar HTTPS.","error");return;}
    try{
     await updateDoc(ref,{
      name,priceCents:Math.round(price*100),category:val("category").value.trim(),
      description:val("description").value.trim(),imageUrl,active:val("active").checked,
-     visibleOnline:val("visibleOnline").checked,updatedAt:serverTimestamp()
+     visibleOnline:val("visibleOnline").checked,trackStock,stockQuantity,updatedAt:serverTimestamp()
     });notice("Produto atualizado.");
    }catch(error){notice("Não foi possível atualizar o produto: "+error.message,"error");}
   }
