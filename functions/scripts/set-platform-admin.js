@@ -2,8 +2,8 @@
 
 // Execute this script only in a trusted local environment or Cloud Shell.
 // Never commit a service-account JSON file to the repository.
-const admin = require("firebase-admin");
 const { applicationDefault, initializeApp } = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
 
 const uid = process.argv[2];
 const projectId = process.env.GCLOUD_PROJECT || process.env.FIREBASE_PROJECT_ID;
@@ -19,9 +19,9 @@ initializeApp({
 });
 
 async function main() {
-  const user = await admin.auth().getUser(uid);
+  const user = await getAuth().getUser(uid);
   const currentClaims = user.customClaims || {};
-  await admin.auth().setCustomUserClaims(uid, {
+  await getAuth().setCustomUserClaims(uid, {
     ...currentClaims,
     platformAdmin: true
   });
