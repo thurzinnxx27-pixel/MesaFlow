@@ -118,6 +118,7 @@ function setupMethods() {
     '<label><input type="radio" name="channel" value="' + value + '" ' + (index === 0 ? "checked" : "") + '> ' + label + '</label>'
   ).join("");
   $("#addressField").hidden = selectedChannel() !== "delivery";
+  $("#address").required = selectedChannel() === "delivery";
 }
 function addToCart(productId) {
   const product = products.find((item) => item.id === productId);
