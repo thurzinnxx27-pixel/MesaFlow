@@ -1,14 +1,45 @@
 # MesaFlow
-Sistema SaaS de gestão de restaurantes.
 
-## Estado atual
-Página comercial inicial. Ainda não há autenticação, banco de dados ou operação real.
+Plataforma de gestão para restaurantes. Este repositório contém o site comercial, uma demonstração local e a primeira base de backend Firebase.
 
-## Próximas etapas
-- Firebase Auth e Firestore em projeto independente
-- Isolamento de dados por restaurante e regras de segurança
-- Painéis master, administrador, garçom, cozinha e caixa
-- Cardápio QR e PWA
-- Testes antes de uso comercial
+## Acesso rápido
 
-Nunca publicar credenciais privadas no repositório.
+- Site comercial: https://thurzinnxx27-pixel.github.io/MesaFlow/
+- Demonstração local: https://thurzinnxx27-pixel.github.io/MesaFlow/demo.html
+
+## Estado real do projeto em 1º de janeiro de 2027
+
+### Disponível no repositório
+- Página comercial com planos de lançamento planejados e avisos sobre disponibilidade.
+- Demonstração interativa com dados fictícios salvos apenas no navegador.
+- Regras Firestore iniciais com isolamento por restaurante e acesso negado por padrão.
+- Funções Cloud Functions para criar restaurante, publicar snapshot de cardápio público, receber pedido público com preço calculado no servidor e atualizar status de pedido.
+- Documentação de escopo, dados, configuração, privacidade e preparação comercial.
+
+### Ainda não disponível para uso real
+- Projeto Firebase criado e vinculado.
+- Configuração do Firebase Web e App Check no frontend.
+- Login, criação de conta e painel conectados ao backend.
+- Convite e gerenciamento de funcionários.
+- Tela pública cardapio.html conectada ao cardápio publicado.
+- Sincronização real entre salão, cozinha, caixa e delivery.
+- Caixa, pagamentos, estoque por ingredientes, fichas técnicas e relatórios de produção.
+- Backup/restauração testados, política de privacidade definitiva e termos comerciais.
+- Testes de segurança em emulador e piloto de restaurante.
+
+**Não vender nem colocar dados de clientes reais na versão atual.** A demonstração não se conecta às funções Firebase.
+
+## Estrutura
+
+- index.html — site comercial.
+- demo.html — demonstração local.
+- firestore.rules — regras iniciais de segurança multi-restaurante.
+- firebase.json — configuração do Firebase CLI e emuladores.
+- functions/index.js — funções de servidor.
+- docs/ — documentos internos e instruções.
+
+## Próximo passo técnico
+
+Siga docs/CONFIGURAR-FIREBASE.md para criar um projeto Firebase exclusivo, habilitar Authentication, Firestore e App Check, configurar faturamento para Cloud Functions e executar os testes locais. Não publicar as funções sem configurar App Check.
+
+Nunca publicar chaves privadas, service accounts, senhas ou tokens.
