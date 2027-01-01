@@ -37,14 +37,14 @@ Não habilite leitura ou gravação pública no Firestore.
 
 5. Saia e entre novamente no painel para renovar o token com a permissão `platformAdmin`.
 
-O script concede um privilégio administrativo de plataforma. Nunca execute para funcionários ou proprietários de restaurantes. O usuário do proprietário também deve ser criado em Authentication; copie o UID e use o painel para provisionar o restaurante. O painel não possui cadastro público.
+O script concede um privilégio administrativo de plataforma. Nunca execute para funcionários ou proprietários de restaurantes. O administrador da plataforma também recebe perfil `manager` nos ambientes que provisionar, para conseguir configurar e prestar suporte. O proprietário indicado recebe perfil `owner`. O usuário do proprietário também deve ser criado em Authentication; copie o UID e use o painel para provisionar o restaurante. O painel não possui cadastro público. Depois da configuração do Firebase, acesse `painel.html`; crie a conta do proprietário manualmente em Authentication, copie o UID, entre como administrador da plataforma e use a seção Provisionar restaurante. O ID criado deve ser entregue ao proprietário para acesso ao mesmo painel.
 
 Comandos úteis:
 
     firebase use --add
     firebase emulators:start
-    firebase deploy --only firestore:rules
-    firebase deploy --only functions,firestore:rules,firestore:indexes
+    firebase deploy --only firestore:rules,firestore:indexes
+    firebase deploy --only functions
 
 ## 3. Faturamento e limites
 
@@ -78,6 +78,7 @@ As funções usam a identidade de serviço do Firebase Admin SDK no ambiente do 
 - Testar App Check com tokens válidos e inválidos.
 - Testar o painel em `painel.html` com administrador da plataforma, proprietário e perfis operacionais.
 - Simular pedidos em dois dispositivos e conferir a fila da cozinha.
+- Confirmar que somente proprietário, gerente e entregador conseguem ler os documentos `orderContacts`; a cozinha não recebe telefone/endereço.
 - Configurar backup e testar restauração.
 
 ## Referências oficiais
