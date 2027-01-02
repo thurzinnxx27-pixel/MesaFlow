@@ -119,7 +119,7 @@ service cloud.firestore {
         allow read: if isManager(restaurantId);
         allow write: if false;
       }
-
+    }
 
     match /platformLeads/{leadId} {
       allow get, list: if isPlatformAdmin();
