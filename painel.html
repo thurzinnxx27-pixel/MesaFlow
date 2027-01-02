@@ -24,9 +24,9 @@ main{padding:28px 0 70px}.head{display:flex;align-items:flex-end;justify-content
 @media(max-width:900px){.two,.three{grid-template-columns:1fr}.order-list{grid-template-columns:1fr}}
 @media(max-width:560px){.wrap{width:calc(100% - 22px)}main{padding-top:20px}.card{padding:15px}.head{align-items:flex-start;flex-direction:column}.formgrid,.productgrid{grid-template-columns:1fr}.topbar{height:62px}.top-meta{font-size:9px}}
 </style>
-  <link rel="stylesheet" href="./mesaflow-ui.css?v=1">
+  <link rel="stylesheet" href="./mesaflow-ui.css?v=2">
 </head>
-<body>
+<body class="mf-app">
 <header class="topbar"><a class="brand" href="./index.html">Mesa<b>Flow.</b></a><span class="top-meta">PAINEL DE OPERAÇÕES</span></header>
 <main class="wrap">
 <div id="globalNotice" class="note info">Carregando o painel...</div>
@@ -52,6 +52,13 @@ main{padding:28px 0 70px}.head{display:flex;align-items:flex-end;justify-content
       <button class="button primary" type="submit">Criar ambiente do restaurante</button>
       <p id="provisionFeedback" class="muted"></p>
     </form>
+  </section>
+  <section id="platformLeadsPanel" class="card section" hidden>
+    <div class="card-title">
+      <div><h2>Solicitações recebidas</h2><p class="muted" style="margin:5px 0 0">Mensagens enviadas pelo formulário do site principal.</p></div>
+      <span id="leadCount" class="tag">0 solicitações</span>
+    </div>
+    <div id="leadList" class="lead-list"><div class="empty">Carregando solicitações...</div></div>
   </section>
   <section class="card section">
     <div class="card-title"><h2>Conectar restaurante</h2><span class="tag">Acesso isolado</span></div>
