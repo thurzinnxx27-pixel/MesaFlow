@@ -126,7 +126,9 @@ service cloud.firestore {
     }
 
     match /publicMenus/{slug} {
-      allow get: if resource.data.isPublished == true;
+      allow get: if resource.data.isPublished == true
+        || (signedIn() && !exists(/databases/$(database)/documents/publicMenus/$(slug)))
+        || isManager(resource.data.restaurantId);
       allow list: if false;
       allow create: if isManager(request.resource.data.restaurantId)
         && request.resource.data.keys().hasOnly([
@@ -157,7 +159,9 @@ service cloud.firestore {
         }
         allow read: if get(
           /databases/$(database)/documents/publicMenus/$(slug)
-        ).data.isPublished == true;
+        ).data.isPublished == true
+          || (signedIn() && !exists(/databases/$(database)/documents/publicMenus/$(slug)))
+          || isManager(get(/databases/$(database)/documents/publicMenus/$(slug)).data.restaurantId);
         allow create, update: if isManager(parentRestaurantId())
           && getAfter(/databases/$(database)/documents/publicMenus/$(slug)).data.isPublished == true
           && request.resource.data.keys().hasOnly([
