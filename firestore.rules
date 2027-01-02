@@ -123,7 +123,8 @@ service cloud.firestore {
 
     match /platformLeads/{leadId} {
       allow get, list: if isPlatformAdmin();
-      allow create, update, delete: if false;
+      allow delete: if isPlatformAdmin();
+      allow create, update: if false;
     }
 
     match /publicMenus/{slug} {
