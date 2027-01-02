@@ -113,9 +113,13 @@ function setupMethods() {
   const methods = [];
   if (menu.deliveryEnabled) methods.push(["delivery", "Entrega"]);
   if (menu.pickupEnabled) methods.push(["pickup", "Retirada no local"]);
-  $("#methodOptions").innerHTML = methods.map(([value, label], index) =>
-    '<label><input type="radio" name="channel" value="' + value + '" ' + (index === 0 ? "checked" : "") + '> ' + label + '</label>'
-  ).join("");
+  $("#methodOptions").innerHTML = methods.map(([value, label], index) => {
+    const description = value === "delivery" ? "Receba seu pedido no endereço informado." : "Retire diretamente no estabelecimento.";
+    return '<label class="method-option' + (index === 0 ? ' selected' : '') + '">'
+      + '<input type="radio" name="channel" value="' + value + '" ' + (index === 0 ? "checked" : "") + '>'
+      + '<span class="method-option-copy"><strong>' + label + '</strong><small>' + description + '</small></span>'
+      + '<span class="method-indicator" aria-hidden="true"></span></label>';
+  }).join("");
   $("#addressField").hidden = selectedChannel() !== "delivery";
   $("#address").required = selectedChannel() === "delivery";
 }
@@ -271,6 +275,9 @@ $("#openCheckout").addEventListener("click", () => {
 });
 $("#closeCheckout").addEventListener("click", () => $("#checkoutDialog").close());
 $("#methodOptions").addEventListener("change", () => {
+  $("#methodOptions").querySelectorAll(".method-option").forEach((option) => {
+    option.classList.toggle("selected", option.querySelector('input[type="radio"]')?.checked === true);
+  });
   $("#addressField").hidden = selectedChannel() !== "delivery";
   $("#address").required = selectedChannel() === "delivery";
   updateSummary();
