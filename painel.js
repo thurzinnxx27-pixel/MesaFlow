@@ -47,7 +47,7 @@ function renderPlatformLeads(){
  }
  $("#leadList").innerHTML=currentLeads.map((lead)=>{
   const created=lead.createdAt?.toDate?lead.createdAt.toDate().toLocaleString("pt-BR"):"Data não disponível";
-  const digits=String(lead.phone||"").replace(/\\D/g,"");
+  const digits=String(lead.phone||"").replace(/\D/g,"");
   const whatsapp=digits?(digits.startsWith("55")?digits:"55"+digits):"";
   const contact=[];
   if(lead.phone&&whatsapp)contact.push('<a href="https://wa.me/'+escapeHtml(whatsapp)+'" target="_blank" rel="noopener">WhatsApp: '+escapeHtml(lead.phone)+'</a>');
