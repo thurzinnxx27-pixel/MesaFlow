@@ -39,7 +39,7 @@
 }
 .plan-features{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px;color:#b8c7d4;font-size:13px;line-height:1.45}.plan-features li:before{content:"✓";color:#52e5b0;font-weight:800;margin-right:8px}.price-card p{min-height:64px}.pricing-note{line-height:1.65}
 </style>  <link rel="stylesheet" href="./mesaflow-ui.css?v=4">
-</head><body class="mf-marketing"><header id="mfPublicHeader"><nav><a class="brand" href="#">Mesa<b>Flow.</b></a><div class="links"><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="#processo">Como funciona</a><a href="#duvidas">Dúvidas</a></div><a class="btn secondary nav-portal" href="#area-restrita">Área restrita <span aria-hidden="true">↗</span></a><a class="btn" href="#contato">Solicitar proposta</a></nav></header><main id="mfPublicMain"><section class="hero">
+</head><body id="inicio" class="mf-marketing"><header id="mfPublicHeader"><nav><a class="brand" href="#">Mesa<b>Flow.</b></a><div class="links"><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="#processo">Como funciona</a><a href="#duvidas">Dúvidas</a></div><a class="btn secondary nav-portal" href="#area-restrita">Área restrita <span aria-hidden="true">↗</span></a><a class="btn" href="#contato">Solicitar proposta</a></nav></header><main id="mfPublicMain"><section class="hero">
 <div class="hero-inner">
   <div class="hero-copy">
     <small>Tecnologia para restaurantes</small>
@@ -123,9 +123,9 @@ function mfOpenPortal(view){
   mfDemoView.hidden=isAdmin;
   mfAdminTab.classList.toggle("active",isAdmin);
   mfDemoTab.classList.toggle("active",!isAdmin);
-  if(isAdmin&&!mfAdminFrame.src)mfAdminFrame.src="./painel.html?embedded=1";
-  if(!isAdmin&&!mfDemoFrame.src)mfDemoFrame.src="./demo.html?embedded=1";
-  window.scrollTo({top:0,behavior:"instant"});
+  if(isAdmin&&!mfAdminFrame.hasAttribute("src"))mfAdminFrame.src="./painel.html?embedded=1";
+  if(!isAdmin&&!mfDemoFrame.hasAttribute("src"))mfDemoFrame.src="./demo.html?embedded=1";
+  window.scrollTo({top:0,behavior:"auto"});
 }
 function mfSyncRoute(){
   if(location.hash==="#area-restrita")mfOpenPortal("admin");
