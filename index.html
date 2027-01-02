@@ -38,14 +38,14 @@
  #contato form>button{min-height:52px}
 }
 .plan-features{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px;color:#b8c7d4;font-size:13px;line-height:1.45}.plan-features li:before{content:"✓";color:#52e5b0;font-weight:800;margin-right:8px}.price-card p{min-height:64px}.pricing-note{line-height:1.65}
-</style>  <link rel="stylesheet" href="./mesaflow-ui.css?v=3">
-</head><body class="mf-marketing"><header><nav><a class="brand" href="#">Mesa<b>Flow.</b></a><div class="links"><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="#processo">Como funciona</a><a href="#duvidas">Dúvidas</a></div><a class="btn" href="#contato">Solicitar proposta</a></nav></header><main><section class="hero">
+</style>  <link rel="stylesheet" href="./mesaflow-ui.css?v=4">
+</head><body class="mf-marketing"><header id="mfPublicHeader"><nav><a class="brand" href="#">Mesa<b>Flow.</b></a><div class="links"><a href="#recursos">Recursos</a><a href="#planos">Planos</a><a href="#processo">Como funciona</a><a href="#duvidas">Dúvidas</a></div><a class="btn secondary nav-portal" href="#area-restrita">Área restrita <span aria-hidden="true">↗</span></a><a class="btn" href="#contato">Solicitar proposta</a></nav></header><main id="mfPublicMain"><section class="hero">
 <div class="hero-inner">
   <div class="hero-copy">
     <small>Tecnologia para restaurantes</small>
     <h1>Seu restaurante.<br><em>Em outro nível.</em></h1>
     <p>Conecte o atendimento, a cozinha e o caixa em uma única operação. Mais clareza para sua equipe, mais controle para a gestão.</p>
-    <div class="actions"><a class="btn" href="#contato">Quero conhecer a MesaFlow <span aria-hidden="true">→</span></a><a class="btn secondary" href="demo.html">Explorar demonstração</a></div>
+    <div class="actions"><a class="btn" href="#contato">Quero conhecer a MesaFlow <span aria-hidden="true">→</span></a><a class="btn secondary" href="#demonstracao">Explorar demonstração</a></div>
     <div class="hero-trust"><span><i aria-hidden="true">✓</i> Salão e mesas</span><span><i aria-hidden="true">✓</i> Cozinha e pedidos</span><span><i aria-hidden="true">✓</i> Cardápio digital</span></div>
   </div>
   <div class="preview">
@@ -78,10 +78,65 @@
 <button id="submitLead" type="submit">Enviar solicitação</button>
 <p class="fine" style="text-align:left">Ao enviar, você autoriza o contato sobre sua solicitação. Seus dados ficam restritos ao painel administrativo.</p>
 <p id="feedback" role="status" aria-live="polite"></p>
-</form></section></main><footer><a class="brand" href="#">Mesa<b>Flow.</b></a><p>Tecnologia para restaurantes · Plataforma em desenvolvimento</p><a href="demo.html">Demonstração interativa</a></footer><script type="module">
+</form></section></main><footer id="mfPublicFooter"><a class="brand" href="#">Mesa<b>Flow.</b></a><p>Tecnologia para restaurantes · Plataforma em desenvolvimento</p><a href="#demonstracao">Demonstração interativa</a></footer>
+<section id="mfPortal" class="mf-portal" hidden aria-label="Área MesaFlow">
+  <header class="mf-portalbar">
+    <a class="brand" href="#inicio">Mesa<b>Flow.</b></a>
+    <div class="mf-portal-actions">
+      <button type="button" class="mf-portal-tab active" id="mfAdminTab">Painel administrativo</button>
+      <button type="button" class="mf-portal-tab" id="mfDemoTab">Demonstração</button>
+      <a class="mf-portal-exit" href="#inicio">Voltar ao site principal</a>
+    </div>
+  </header>
+  <div class="mf-portal-stage">
+    <div id="mfAdminView" class="mf-portal-view">
+      <iframe id="mfAdminFrame" title="Área restrita do MesaFlow" loading="lazy"></iframe>
+    </div>
+    <div id="mfDemoView" class="mf-portal-view" hidden>
+      <iframe id="mfDemoFrame" title="Demonstração interativa MesaFlow" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 import { firebaseConfig, appCheckSiteKey, firebaseConfigured } from "./firebase-config.js";
+const mfPublicHeader=document.getElementById("mfPublicHeader");
+const mfPublicMain=document.getElementById("mfPublicMain");
+const mfPublicFooter=document.getElementById("mfPublicFooter");
+const mfPortal=document.getElementById("mfPortal");
+const mfAdminView=document.getElementById("mfAdminView");
+const mfDemoView=document.getElementById("mfDemoView");
+const mfAdminFrame=document.getElementById("mfAdminFrame");
+const mfDemoFrame=document.getElementById("mfDemoFrame");
+const mfAdminTab=document.getElementById("mfAdminTab");
+const mfDemoTab=document.getElementById("mfDemoTab");
+function mfOpenPortal(view){
+  const isPortal=view==="admin"||view==="demo";
+  mfPublicHeader.hidden=isPortal;
+  mfPublicMain.hidden=isPortal;
+  mfPublicFooter.hidden=isPortal;
+  mfPortal.hidden=!isPortal;
+  if(!isPortal)return;
+  const isAdmin=view==="admin";
+  mfAdminView.hidden=!isAdmin;
+  mfDemoView.hidden=isAdmin;
+  mfAdminTab.classList.toggle("active",isAdmin);
+  mfDemoTab.classList.toggle("active",!isAdmin);
+  if(isAdmin&&!mfAdminFrame.src)mfAdminFrame.src="./painel.html?embedded=1";
+  if(!isAdmin&&!mfDemoFrame.src)mfDemoFrame.src="./demo.html?embedded=1";
+  window.scrollTo({top:0,behavior:"instant"});
+}
+function mfSyncRoute(){
+  if(location.hash==="#area-restrita")mfOpenPortal("admin");
+  else if(location.hash==="#demonstracao")mfOpenPortal("demo");
+  else mfOpenPortal("public");
+}
+mfAdminTab.addEventListener("click",()=>{if(location.hash!=="#area-restrita")location.hash="area-restrita";else mfSyncRoute();});
+mfDemoTab.addEventListener("click",()=>{if(location.hash!=="#demonstracao")location.hash="demonstracao";else mfSyncRoute();});
+window.addEventListener("hashchange",mfSyncRoute);
+mfSyncRoute();
+
 if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.section article,.section h2').forEach(el=>{el.classList.add('reveal');observer.observe(el)})}const form=document.getElementById("lead");
 const feedback=document.getElementById("feedback");
 const submitButton=document.getElementById("submitLead");
