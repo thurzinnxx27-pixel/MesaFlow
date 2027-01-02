@@ -2108,3 +2108,141 @@ textarea,select) {
 @media (prefers-reduced-motion: reduce) {
   .mf-marketing .preview { animation: none; }
 }
+
+
+/* Unified single-origin portal: public website, restricted panel and demo. */
+.mf-marketing .nav-portal {
+  min-height: 44px;
+  padding: 11px 15px;
+  border: 1px solid rgba(103,232,185,.25);
+  border-radius: 13px;
+  background: rgba(103,232,185,.06);
+  color: #bdf5dc;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.mf-marketing .nav-portal:hover {
+  border-color: rgba(103,232,185,.55);
+  background: rgba(103,232,185,.12);
+  color: #e6fff4;
+}
+.mf-marketing .nav-portal span { margin-left: 6px; color: var(--mf-mint); }
+.mf-marketing .mf-portal {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(36,119,90,.14), transparent 38%),
+    #080f18;
+}
+.mf-marketing .mf-portal[hidden],
+.mf-marketing .mf-portal-view[hidden] {
+  display: none !important;
+}
+.mf-marketing .mf-portalbar {
+  position: sticky;
+  top: 0;
+  z-index: 110;
+  width: 100%;
+  max-width: none;
+  min-height: 72px;
+  margin: 0;
+  padding: 11px clamp(16px,3vw,42px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid rgba(167,191,207,.14);
+  background: rgba(7,14,23,.94);
+  box-shadow: 0 10px 30px rgba(0,0,0,.16);
+  backdrop-filter: blur(18px);
+}
+.mf-marketing .mf-portalbar .brand {
+  flex: 0 0 auto;
+  font-size: 25px;
+  letter-spacing: -1.5px;
+}
+.mf-marketing .mf-portal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+.mf-marketing .mf-portal-tab,
+.mf-marketing .mf-portal-exit {
+  min-height: 40px;
+  padding: 10px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(167,191,207,.16);
+  border-radius: 12px;
+  background: rgba(255,255,255,.035);
+  color: #b8c6d1;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  box-shadow: none;
+  transform: none;
+}
+.mf-marketing .mf-portal-tab:hover,
+.mf-marketing .mf-portal-exit:hover {
+  border-color: rgba(103,232,185,.35);
+  background: rgba(103,232,185,.075);
+  color: #e9fff5;
+  box-shadow: none;
+  transform: none;
+}
+.mf-marketing .mf-portal-tab.active {
+  border-color: rgba(103,232,185,.32);
+  background: rgba(103,232,185,.12);
+  color: #8cebc4;
+}
+.mf-marketing .mf-portal-exit { text-decoration: none; }
+.mf-marketing .mf-portal-stage {
+  width: 100%;
+  min-height: calc(100vh - 72px);
+  padding: 0;
+  margin: 0;
+}
+.mf-marketing .mf-portal-view { width: 100%; }
+.mf-marketing .mf-portal-view iframe {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 72px);
+  min-height: 720px;
+  border: 0;
+  background: #080f18;
+}
+@media (max-width: 700px) {
+  .mf-marketing .nav-portal { min-height: 40px; padding: 9px 12px; }
+  .mf-marketing .mf-portalbar {
+    min-height: 0;
+    padding: 10px 12px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mf-marketing .mf-portalbar .brand { font-size: 23px; }
+  .mf-marketing .mf-portal-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .mf-marketing .mf-portal-tab,
+  .mf-marketing .mf-portal-exit {
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 7px;
+    font-size: 10px;
+  }
+  .mf-marketing .mf-portal-exit { grid-column: 1/-1; }
+  .mf-marketing .mf-portal-view iframe {
+    height: calc(100vh - 136px);
+    min-height: 640px;
+  }
+}
