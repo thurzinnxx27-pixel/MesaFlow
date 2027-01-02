@@ -59,6 +59,30 @@ import { firebaseConfig, appCheckSiteKey, firebaseConfigured } from "./firebase-
 if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.section article,.section h2').forEach(el=>{el.classList.add('reveal');observer.observe(el)})}const form=document.getElementById("lead");
 const feedback=document.getElementById("feedback");
 const submitButton=document.getElementById("submitLead");
+const leadPhone=document.getElementById("leadWhatsapp");
+function formatBrazilianPhone(value){
+  const digits=String(value||"").replace(/\D/g,"").slice(0,11);
+  if(!digits)return "";
+  if(digits.length<=2)return "(" + digits;
+  const area=digits.slice(0,2);
+  const local=digits.slice(2);
+  if(!local)return "(" + area + ") ";
+  const splitAt=digits.length>10?5:4;
+  const left=local.slice(0,splitAt);
+  const right=local.slice(splitAt);
+  return "(" + area + ") " + left + (right?"-"+right:"");
+}
+leadPhone.addEventListener("input",()=>{
+  const before=leadPhone.value.slice(0,leadPhone.selectionStart||0).replace(/\D/g,"").length;
+  const formatted=formatBrazilianPhone(leadPhone.value);
+  leadPhone.value=formatted;
+  let position=0,count=0;
+  while(position<formatted.length&&count<before){
+    if(/\d/.test(formatted[position]))count++;
+    position++;
+  }
+  if(document.activeElement===leadPhone)leadPhone.setSelectionRange(position,position);
+});
 let leadAppCheck=null;
 try {
   if (firebaseConfigured) {
