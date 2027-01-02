@@ -121,14 +121,11 @@ service cloud.firestore {
       }
 
   
+        }
+
     match /platformLeads/{leadId} {
       allow get, list: if isPlatformAdmin();
       allow create, update, delete: if false;
-    }
-
-    match /{document=**} {
-        allow read, write: if false;
-      }
     }
 
     match /publicMenus/{slug} {
