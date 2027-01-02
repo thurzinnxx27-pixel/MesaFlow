@@ -237,6 +237,30 @@ async function start() {
   }
 }
 
+function formatBrazilianPhone(value){
+  const digits=String(value||"").replace(/\D/g,"").slice(0,11);
+  if(!digits)return "";
+  if(digits.length<=2)return "(" + digits;
+  const area=digits.slice(0,2);
+  const local=digits.slice(2);
+  if(!local)return "(" + area + ") ";
+  const splitAt=digits.length>10?5:4;
+  const left=local.slice(0,splitAt);
+  const right=local.slice(splitAt);
+  return "(" + area + ") " + left + (right?"-"+right:"");
+}
+$("#phone").addEventListener("input",()=>{
+  const field=$("#phone");
+  const before=field.value.slice(0,field.selectionStart||0).replace(/\D/g,"").length;
+  const formatted=formatBrazilianPhone(field.value);
+  field.value=formatted;
+  let position=0,count=0;
+  while(position<formatted.length&&count<before){
+    if(/\d/.test(formatted[position]))count++;
+    position++;
+  }
+  if(document.activeElement===field)field.setSelectionRange(position,position);
+});
 $("#search").addEventListener("input", renderProducts);
 $("#categories").addEventListener("click", (event) => {
   const button = event.target.closest("[data-category]");
