@@ -71,7 +71,11 @@ function attachPlatformLeadListener(){
  },(error)=>{
   currentLeads=[];
   $("#leadCount").textContent="—";
-  $("#leadList").innerHTML='<div class="empty">Não foi possível carregar as solicitações. Verifique se as regras atualizadas do Firestore já foram publicadas. ('+escapeHtml(error.message)+')</div>';
+  const permissionError=error.code==="permission-denied";
+  const message=permissionError
+   ?"Sua conta não recebeu a permissão de administrador para consultar as solicitações. Confirme que as regras novas foram publicadas e entre novamente na conta."
+   :"Não foi possível carregar as solicitações agora. ("+error.message+")";
+  $("#leadList").innerHTML='<div class="empty">'+escapeHtml(message)+'</div>';
  });
 }
 
