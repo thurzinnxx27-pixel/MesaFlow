@@ -254,10 +254,21 @@ async function createOrder(request, env) {
   const transaction = transactionInfo.transaction;
 
   try {
-    const paths = [menuPath];
+    const firstEntries = await transactionRead(project, accessToken, transaction, [menuPath]);
+    const menuEntry = firstEntries[0];
+    if (!menuEntry || !menuEntry.found) fail(404, "Cardápio não encontrado.");
+    const menuDoc = docFromBatchEntry(menuEntry);
+    const menu = menuDoc.fields;
+    if (menu.isPublished !== true || menu.acceptingOrders !== true) fail(409, "Este estabelecimento não está recebendo pedidos agora.");
+    if (channel === "delivery" && menu.deliveryEnabled !== true) fail(409, "Entrega não disponível neste cardápio.");
+    if (channel === "pickup" && menu.pickupEnabled !== true) fail(409, "Retirada não disponível neste cardápio.");
+    const restaurantId = menu.restaurantId;
+    if (typeof restaurantId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(restaurantId)) fail(409, "Restaurante inválido no cardápio.");
+
+    const paths = [];
     for (const item of requested) {
       paths.push("publicMenus/" + data.slug + "/products/" + item.productId);
-      paths.push("restaurants/PLACEHOLDER/products/" + item.productId);
+      paths.push("restaurants/" + restaurantId + "/products/" + item.productId);
     }
     const entries = await transactionRead(project, accessToken, transaction, paths);
     const byPath = new Map();
@@ -270,14 +281,6 @@ async function createOrder(request, env) {
       if (!doc) fail(502, "Resposta inesperada do Firestore.");
       return doc;
     };
-    const menuDoc = readDoc(menuPath);
-    if (!menuDoc.exists) fail(404, "Cardápio não encontrado.");
-    const menu = menuDoc.fields;
-    if (menu.isPublished !== true || menu.acceptingOrders !== true) fail(409, "Este estabelecimento não está recebendo pedidos agora.");
-    if (channel === "delivery" && menu.deliveryEnabled !== true) fail(409, "Entrega não disponível neste cardápio.");
-    if (channel === "pickup" && menu.pickupEnabled !== true) fail(409, "Retirada não disponível neste cardápio.");
-    const restaurantId = menu.restaurantId;
-    if (typeof restaurantId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(restaurantId)) fail(409, "Restaurante inválido no cardápio.");
 
     let subtotalCents = 0;
     const orderItems = [];
