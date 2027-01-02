@@ -347,7 +347,7 @@ if(requireConfig()){
   $("#loginView").hidden=!!user;$("#appView").hidden=!user;
   if(!user){$("#workspace").hidden=true;notice("Entre com a conta criada pelo administrador do MesaFlow.");return;}
   try{
-   const token=await getIdTokenResult(user);
+   const token=await getIdTokenResult(user,true);
    isPlatformAdmin=token.claims.platformAdmin===true;
    $("#platformAdminPanel").hidden=!isPlatformAdmin;
    $("#platformLeadsPanel").hidden=!isPlatformAdmin;
