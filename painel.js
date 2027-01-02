@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, getIdTokenResult } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, getIdTokenResult } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, collection, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, limit, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js";
 import { firebaseConfig, appCheckSiteKey, firebaseConfigured } from "./firebase-config.js";
@@ -58,7 +58,7 @@ function renderPlatformLeads(){
    +'<div class="lead-meta"><span>Plano: <strong>'+escapeHtml(lead.plan||"Não informado")+'</strong></span><span>Segmento: <strong>'+escapeHtml(lead.businessType==="Outro"?(lead.otherBusinessType||"Outro"):lead.businessType||"Não informado")+'</strong></span>'
    +(contact.length?contact.join(""):"<span>Sem contato informado</span>")+'</div>'
    +(lead.needs?'<div class="lead-needs">'+escapeHtml(lead.needs)+'</div>':"")
-   +'</article>';
+   +'<div style="margin-top:12px"><button type="button" class="button danger" data-delete-lead="'+escapeHtml(lead.id)+'">Excluir solicitação</button></div></article>';
  }).join("");
 }
 function attachPlatformLeadListener(){
@@ -186,11 +186,18 @@ async function connectRestaurant(id){
 }
 
 function setupEvents(){
+ $("#leadList").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-delete-lead]");if(!b||!isPlatformAdmin||!confirm("Excluir definitivamente esta solicitação?"))return;
+ b.disabled=true;try{await deleteDoc(doc(db,"platformLeads",b.dataset.deleteLead));notice("Solicitação excluída.");}catch(error){notice("Não foi possível excluir a solicitação.","error");}finally{b.disabled=false;}
+ });
+ $("#togglePassword").addEventListener("click",()=>{const p=$("#password");p.type=p.type==="password"?"text":"password";$("#togglePassword").textContent=p.type==="password"?"Mostrar":"Ocultar";});
+ $("#resetPassword").addEventListener("click",async()=>{const email=$("#email").value.trim();if(!email||!$("#email").checkValidity()){setFeedback("#loginFeedback","Informe um e-mail válido.");return;}try{await sendPasswordResetEmail(auth,email);setFeedback("#loginFeedback","Se a conta existir, você receberá um e-mail de recuperação.");}catch(e){setFeedback("#loginFeedback","Não foi possível solicitar a recuperação agora.");}});
+
  $("#loginForm").addEventListener("submit",async(event)=>{
   event.preventDefault();setFeedback("#loginFeedback","Entrando...");
   const form=new FormData(event.currentTarget);
   try{await signInWithEmailAndPassword(auth,String(form.get("email")).trim(),String(form.get("password")));}
-  catch(error){setFeedback("#loginFeedback",error.message||"Não foi possível entrar.");}
+  catch(error){setFeedback("#loginFeedback","Não foi possível entrar. Confira seu e-mail e senha.");}
  });
  $("#logout").addEventListener("click",async()=>{clearListeners();await signOut(auth);});
  $("#connectForm").addEventListener("submit",async(event)=>{
@@ -348,11 +355,12 @@ if(requireConfig()){
  setupEvents();
  onAuthStateChanged(auth,async(user)=>{
   currentUser=user||null;clearListeners();stopPlatformLeadListener();currentLeads=[];
-  $("#loginView").hidden=!!user;$("#appView").hidden=!user;
+  isPlatformAdmin=false;$("#appView").hidden=true;$("#platformAdminPanel").hidden=true;$("#platformLeadsPanel").hidden=true;$("#workspace").hidden=true;$("#leadList").textContent="";$("#loginView").hidden=!!user;
   if(!user){$("#workspace").hidden=true;notice("Entre com a conta criada pelo administrador do MesaFlow.");return;}
   try{
    const token=await getIdTokenResult(user,true);
-   isPlatformAdmin=token.claims.platformAdmin===true;
+   if(auth.currentUser?.uid!==user.uid)return;
+   isPlatformAdmin=token.claims.platformAdmin===true;$("#appView").hidden=false;
    $("#platformAdminPanel").hidden=!isPlatformAdmin;
    $("#platformLeadsPanel").hidden=!isPlatformAdmin;
    if(isPlatformAdmin)attachPlatformLeadListener();
