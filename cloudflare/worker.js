@@ -163,7 +163,7 @@ function docPath(project, path) {
   return "/documents/" + path.split("/").map(encodeURIComponent).join("/");
 }
 async function beginTransaction(project, accessToken) {
-  return firestoreFetch(":beginTransaction", accessToken, {
+  return firestoreFetch("/documents:beginTransaction", accessToken, {
     project,
     method: "POST",
     body: JSON.stringify({ options: { readWrite: {} } })
@@ -171,12 +171,45 @@ async function beginTransaction(project, accessToken) {
 }
 async function transactionRead(project, accessToken, transaction, paths) {
   const root = "projects/" + project + "/databases/(default)/documents/";
-  const result = await firestoreFetch("/documents:batchGet", accessToken, {
-    project,
+  const result = await fetch(databaseRoot(project) + "/documents:batchGet", {
     method: "POST",
-    body: JSON.stringify({ documents: paths.map(path => root + path), transaction })
+    headers: {
+      Authorization: "Bearer " + accessToken,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      documents: paths.map(path => root + path),
+      transaction
+    })
   });
-  return result;
+
+  const raw = await result.text();
+  if (!result.ok) {
+    let message = "Erro ao ler documentos do Firestore.";
+    try {
+      const data = JSON.parse(raw);
+      message = data?.error?.message || message;
+    } catch {}
+    const error = new Error(message);
+    error.status = result.status === 409 || result.status === 412 ? 409 : 502;
+    throw error;
+  }
+
+  const body = raw.trim();
+  if (!body) return [];
+  if (body.startsWith("[")) {
+    const parsed = JSON.parse(body);
+    return Array.isArray(parsed) ? parsed : [parsed];
+  }
+
+  try {
+    return [JSON.parse(body)];
+  } catch {
+    return body.split(/\\r?\\n/)
+      .map(line => line.trim())
+      .filter(Boolean)
+      .map(line => JSON.parse(line));
+  }
 }
 function docFromBatchEntry(entry) {
   if (entry.found) return {
@@ -360,7 +393,7 @@ async function createOrder(request, env) {
     return { orderId, restaurantName: menu.restaurantName || "Restaurante", subtotalCents, deliveryFeeCents, totalCents };
   } catch (error) {
     try {
-      await firestoreFetch(":rollback", accessToken, { project, method: "POST", body: JSON.stringify({ transaction }) });
+      await firestoreFetch("/documents:rollback", accessToken, { project, method: "POST", body: JSON.stringify({ transaction }) });
     } catch {}
     throw error;
   }
