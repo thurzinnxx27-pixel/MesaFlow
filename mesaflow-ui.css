@@ -80,6 +80,17 @@ body {
   background: rgba(89,230,180,.08);
   color: #dffff3;
 }
+/* On the commercial landing page, unqualified .btn links are primary CTAs. */
+.mf-marketing .btn:not(.secondary) {
+  background: linear-gradient(135deg, #67edbd 0%, #45dca9 100%);
+  border-color: transparent;
+  color: #06251a;
+  box-shadow: 0 7px 20px rgba(49, 212, 157, .13);
+}
+.mf-marketing .btn:not(.secondary):hover {
+  background: linear-gradient(135deg, #7af2c7 0%, #54e4b2 100%);
+  box-shadow: 0 10px 25px rgba(49, 212, 157, .2);
+}
 :where(.button.danger,.danger) {
   border-color: rgba(255,133,139,.38);
   background: rgba(255,95,108,.10);
