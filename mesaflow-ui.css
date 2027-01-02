@@ -56,7 +56,6 @@ body {
   box-shadow: none;
 }
 :where(.button,.btn).primary,
-:where(.btn):not(.secondary),
 :where(.add,.checkout,.submit-order),
 :where(button).primary {
   background: linear-gradient(135deg, #67edbd 0%, #45dca9 100%);
@@ -65,24 +64,31 @@ body {
   box-shadow: 0 7px 20px rgba(49, 212, 157, .13);
 }
 :where(.button,.btn).primary:hover,
-:where(.btn):not(.secondary):hover,
 :where(.add,.checkout,.submit-order):not(:disabled):hover,
 :where(button).primary:not(:disabled):hover {
   background: linear-gradient(135deg, #7af2c7 0%, #54e4b2 100%);
   box-shadow: 0 10px 25px rgba(49, 212, 157, .2);
 }
-:where(.button,.btn).secondary,
-:where(.button):not(.primary),
+:where(.button,.btn):not(.primary),
 :where(.secondary) {
   border: 1px solid var(--mf-line-strong);
   background: rgba(255,255,255,.045);
   color: var(--mf-text);
 }
-:where(.button,.btn).secondary:hover,
-:where(.button):not(.primary):hover {
+:where(.button,.btn):not(.primary):hover {
   border-color: rgba(89,230,180,.5);
   background: rgba(89,230,180,.08);
   color: #dffff3;
+}
+:where(.button.danger,.danger) {
+  border-color: rgba(255,133,139,.38);
+  background: rgba(255,95,108,.10);
+  color: #ffc2c5;
+}
+:where(.button.danger,.danger):hover {
+  border-color: rgba(255,133,139,.6);
+  background: rgba(255,95,108,.16);
+  color: #ffe0e1;
 }
 :where(.step,.close) {
   min-width: 36px;
@@ -175,6 +181,7 @@ input[type="radio"]:disabled { cursor: not-allowed; opacity: .45; }
   cursor: default;
 }
 :where(.checks label,.method label) {
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 9px;
