@@ -378,10 +378,10 @@ async function createLead(request, env) {
   const name = text(data.name, "Nome", 100);
   const businessName = text(data.businessName, "Estabelecimento", 120);
   const phone = text(data.phone, "WhatsApp", 25);
-  const digits = phone.replace(/\\D/g, "");
+  const digits = phone.replace(/\D/g, "");
   if (digits.length < 10 || digits.length > 13) fail(400, "Informe um WhatsApp válido com DDD.");
   const email = optionalText(data.email, 160);
-  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) fail(400, "Informe um e-mail válido.");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, "Informe um e-mail válido.");
   const plan = text(data.plan, "Plano", 40);
   const businessType = text(data.businessType, "Tipo de negócio", 60);
   const otherBusinessType = optionalText(data.otherBusinessType, 120);
