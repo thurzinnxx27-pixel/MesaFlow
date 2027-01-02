@@ -26,20 +26,19 @@ main{padding:28px 0 70px}.head{display:flex;align-items:flex-end;justify-content
 </style>
   <link rel="stylesheet" href="./mesaflow-ui.css?v=4">
 <script name="mf-embedded-redirect">if(!new URLSearchParams(location.search).has("embedded"))location.replace("./index.html#area-restrita");</script>
-</head>
+<style>
+.mf-app .mf-login{width:min(940px,100%);display:grid;grid-template-columns:1fr 1fr;padding:0;overflow:hidden;border-radius:28px;box-shadow:0 24px 90px #0006;margin:5vh auto;border:1px solid #52e5b044;animation:mfLoginIn .5s ease both}.mf-login-intro{position:relative;overflow:hidden;padding:48px 36px;background:radial-gradient(circle at 70% 80%,#176a53,transparent 65%),#102820;min-height:410px}.mf-login-intro h1{font-size:clamp(30px,4vw,46px);line-height:1.1;margin:24px 0}.mf-login-orbit{font-size:100px;font-weight:900;letter-spacing:-12px;color:#ffffff25;position:absolute;bottom:12px;right:36px;animation:mfFloat 5s ease-in-out infinite}.mf-login-orbit span{color:#52e5b088}.mf-login-form{padding:44px 36px}.mf-login-form .field input{border-radius:14px;padding:14px}.mf-password{position:relative}.mf-password input{padding-right:85px!important}.mf-password button,.mf-reset{background:none;border:0;color:#52e5b0;font-size:12px;cursor:pointer}.mf-password button{position:absolute;right:12px;top:50%;transform:translateY(-50%)}.mf-reset{display:block;margin:0 0 18px auto}.mf-login-form .primary{border-radius:14px;padding:14px}@keyframes mfLoginIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes mfFloat{50%{transform:translateY(-12px)}}@media(max-width:700px){.mf-app .mf-login{grid-template-columns:1fr}.mf-login-intro{min-height:160px;padding:24px}.mf-login-orbit{font-size:65px;right:20px}.mf-login-form{padding:24px}}@media(prefers-reduced-motion:reduce){.mf-login,.mf-login-orbit{animation:none!important}}
+</style></head>
 <body class="mf-app">
 <header class="topbar"><a class="brand" href="./index.html#area-restrita" target="_top">Mesa<b>Flow.</b></a><span class="top-meta">PAINEL DE OPERAÇÕES</span></header>
 <main class="wrap">
 <div id="globalNotice" class="note info">Carregando o painel...</div>
-<section id="loginView" class="login card" hidden>
-  <div class="eyebrow">Acesso privado</div><h1>Entre no MesaFlow.</h1><p class="muted">Use o acesso fornecido pelo administrador do restaurante.</p>
-  <form id="loginForm">
-    <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="username" required></div>
-    <div class="field"><label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
-    <button class="button primary" style="width:100%" type="submit">Entrar</button>
-    <p id="loginFeedback" class="muted"></p>
-  </form>
-</section>
+<section id="loginView" class="login card mf-login" hidden>
+<div class="mf-login-intro"><span class="eyebrow">MesaFlow • Acesso seguro</span><h1>Seu restaurante.<br>Em sintonia.</h1><p>Gerencie sua operação em um só lugar.</p><div class="mf-login-orbit" aria-hidden="true">M<span>F.</span></div></div>
+<div class="mf-login-form"><div class="eyebrow">Bem-vindo de volta</div><h1>Entre na sua conta.</h1><p class="muted">Use o acesso fornecido na implantação.</p>
+<form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" placeholder="voce@empresa.com" autocomplete="username" required></div>
+<div class="field"><label for="password">Senha</label><div class="mf-password"><input id="password" name="password" type="password" placeholder="Sua senha" autocomplete="current-password" required><button id="togglePassword" type="button">Mostrar</button></div></div>
+<button id="resetPassword" class="mf-reset" type="button">Esqueci minha senha</button><button class="button primary" style="width:100%" type="submit">Entrar na plataforma</button><p id="loginFeedback" role="status" class="muted"></p></form></div></section>
 <section id="appView" hidden>
   <div class="head"><div><div class="eyebrow">Central de operações</div><h1 id="welcome">Bem-vindo ao MesaFlow</h1><div class="muted" id="accountMeta"></div></div><button id="logout" class="button">Sair da conta</button></div>
   <section id="platformAdminPanel" class="card" hidden>
@@ -108,6 +107,6 @@ main{padding:28px 0 70px}.head{display:flex;align-items:flex-end;justify-content
   </div>
 </section>
 </main>
-<script type="module" src="./painel.js"></script>
+<script type="module" src="./painel.js?v=5"></script>
 </body>
 </html>
