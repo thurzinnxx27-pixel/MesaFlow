@@ -205,7 +205,7 @@ async function transactionRead(project, accessToken, transaction, paths) {
   try {
     return [JSON.parse(body)];
   } catch {
-    return body.split(/\\r?\\n/)
+    return body.split(/\r?\n/)
       .map(line => line.trim())
       .filter(Boolean)
       .map(line => JSON.parse(line));
