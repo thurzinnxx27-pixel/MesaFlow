@@ -59,7 +59,6 @@ import { firebaseConfig, appCheckSiteKey, firebaseConfigured } from "./firebase-
 if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.section article,.section h2').forEach(el=>{el.classList.add('reveal');observer.observe(el)})}const form=document.getElementById("lead");
 const feedback=document.getElementById("feedback");
 const submitButton=document.getElementById("submitLead");
-const businessTypeSelect=document.getElementById("tipo");
 let leadAppCheck=null;
 try {
   if (firebaseConfigured) {
@@ -72,16 +71,6 @@ try {
 } catch(error) {
   console.error("Falha ao iniciar validação do formulário:",error);
 }
-function refreshOtherBusinessType(){
-  const field=document.getElementById("outro-tipo-field");
-  const input=document.getElementById("outro-tipo");
-  const isOther=businessTypeSelect.value==="Outro";
-  field.hidden=!isOther;
-  input.disabled=!isOther;
-  input.required=isOther;
-}
-businessTypeSelect.addEventListener("change",refreshOtherBusinessType);
-refreshOtherBusinessType();
 form.addEventListener("submit",async(event)=>{
   event.preventDefault();
   if(!form.reportValidity())return;
@@ -113,7 +102,6 @@ form.addEventListener("submit",async(event)=>{
     const result=await response.json().catch(()=>({}));
     if(!response.ok||result.ok!==true)throw new Error(result.error||"Não foi possível enviar sua solicitação.");
     form.reset();
-    refreshOtherBusinessType();
     form.querySelectorAll("select").forEach(select=>select.dispatchEvent(new Event("change",{bubbles:true})));
     feedback.textContent="Solicitação registrada com sucesso! Ela já está disponível no painel administrativo MesaFlow.";
     feedback.style.color="#63e8b8";
