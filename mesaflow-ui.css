@@ -1,0 +1,282 @@
+/* MesaFlow UI System — shared visual refinements
+   Presentation only: keeps existing IDs, form names, event hooks and application logic. */
+:root {
+  color-scheme: dark;
+  --mf-bg: #09111c;
+  --mf-bg-soft: #0d1825;
+  --mf-surface: #111e2d;
+  --mf-surface-raised: #172738;
+  --mf-surface-hover: #1c3042;
+  --mf-line: rgba(159, 184, 201, .16);
+  --mf-line-strong: rgba(159, 184, 201, .27);
+  --mf-text: #f4f8fb;
+  --mf-muted: #9aabbb;
+  --mf-mint: #59e6b4;
+  --mf-mint-strong: #35d5a0;
+  --mf-mint-soft: rgba(89, 230, 180, .11);
+  --mf-danger: #ff858b;
+  --mf-warning: #f4c66e;
+  --mf-radius-sm: 10px;
+  --mf-radius-md: 14px;
+  --mf-radius-lg: 19px;
+  --mf-shadow: 0 18px 48px rgba(0, 0, 0, .22);
+  --mf-focus: 0 0 0 4px rgba(89, 230, 180, .15);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  color: var(--mf-text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { color: #062219; background: var(--mf-mint); }
+:where(h1,h2,h3,h4) { letter-spacing: -.035em; }
+:where(p,small) { text-wrap: pretty; }
+:where(a,button,input,textarea,select) { -webkit-tap-highlight-color: transparent; }
+:where(a,button):focus-visible { outline: 2px solid var(--mf-mint); outline-offset: 3px; }
+
+/* Buttons: one shared shape, weight and interaction language. */
+:where(button,.btn,.button,.add,.checkout,.submit-order,.quick-action,.nav-btn) {
+  border-radius: 13px;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease,
+    box-shadow .18s ease, transform .18s ease, opacity .18s ease;
+}
+:where(button,.button):not(:disabled):hover {
+  transform: translateY(-1px);
+}
+:where(button,.button,.btn):disabled,
+:where(button,.button,.btn)[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .48;
+  transform: none;
+  box-shadow: none;
+}
+:where(.button,.btn).primary,
+:where(.add,.checkout,.submit-order),
+:where(button).primary {
+  background: linear-gradient(135deg, #67edbd 0%, #45dca9 100%);
+  border-color: transparent;
+  color: #06251a;
+  box-shadow: 0 7px 20px rgba(49, 212, 157, .13);
+}
+:where(.button,.btn).primary:hover,
+:where(.add,.checkout,.submit-order):not(:disabled):hover,
+:where(button).primary:not(:disabled):hover {
+  background: linear-gradient(135deg, #7af2c7 0%, #54e4b2 100%);
+  box-shadow: 0 10px 25px rgba(49, 212, 157, .2);
+}
+:where(.button,.btn):not(.primary),
+:where(.secondary) {
+  border: 1px solid var(--mf-line-strong);
+  background: rgba(255,255,255,.045);
+  color: var(--mf-text);
+}
+:where(.button,.btn):not(.primary):hover {
+  border-color: rgba(89,230,180,.5);
+  background: rgba(89,230,180,.08);
+  color: #dffff3;
+}
+/* On the commercial landing page, unqualified .btn links are primary CTAs. */
+.mf-marketing .btn:not(.secondary) {
+  background: linear-gradient(135deg, #67edbd 0%, #45dca9 100%);
+  border-color: transparent;
+  color: #06251a;
+  box-shadow: 0 7px 20px rgba(49, 212, 157, .13);
+}
+.mf-marketing .btn:not(.secondary):hover {
+  background: linear-gradient(135deg, #7af2c7 0%, #54e4b2 100%);
+  box-shadow: 0 10px 25px rgba(49, 212, 157, .2);
+}
+:where(.button.danger,.danger) {
+  border-color: rgba(255,133,139,.38);
+  background: rgba(255,95,108,.10);
+  color: #ffc2c5;
+}
+:where(.button.danger,.danger):hover {
+  border-color: rgba(255,133,139,.6);
+  background: rgba(255,95,108,.16);
+  color: #ffe0e1;
+}
+:where(.step,.close) {
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid var(--mf-line);
+  border-radius: 11px;
+  background: var(--mf-surface-raised);
+  color: var(--mf-text);
+  box-shadow: none;
+}
+:where(.remove) {
+  border-radius: 9px;
+  padding: 7px 10px;
+}
+:where(.step,.close,.remove):hover { transform: none; }
+
+/* Fields and native controls: softer corners and a consistent focus state. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,select) {
+  max-width: 100%;
+  border: 1px solid var(--mf-line-strong);
+  border-radius: 13px;
+  background-color: #0d1926;
+  color: var(--mf-text);
+  font: inherit;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.16);
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,select)::placeholder { color: #718597; opacity: 1; }
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,select):hover { border-color: rgba(159,184,201,.42); }
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,select):focus {
+  outline: none;
+  border-color: var(--mf-mint);
+  background-color: #102131;
+  box-shadow: var(--mf-focus), inset 0 1px 2px rgba(0,0,0,.16);
+}
+:where(select) { padding-right: 42px; }
+:where(textarea) { line-height: 1.55; }
+:where(input[type="checkbox"],input[type="radio"]) {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  vertical-align: middle;
+  border: 1.5px solid #627789;
+  background: #0c1925;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+input[type="checkbox"] { border-radius: 6px; }
+input[type="radio"] { border-radius: 50%; }
+input[type="checkbox"]::before {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border: solid #06251a;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg) scale(0);
+  transform-origin: center;
+  transition: transform .12s ease;
+}
+input[type="radio"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #06251a;
+  transform: scale(0);
+  transition: transform .12s ease;
+}
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+  border-color: var(--mf-mint);
+  background: var(--mf-mint);
+}
+input[type="checkbox"]:checked::before,
+input[type="radio"]:checked::before { transform: scale(1); }
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible { outline: none; box-shadow: var(--mf-focus); }
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled { cursor: not-allowed; opacity: .45; }
+:where(.checks label,.method label,.field label,.form-card label) {
+  cursor: default;
+}
+:where(.checks label,.method label) {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* Surfaces: calmer borders, depth and consistent roundness. */
+:where(.card,.order,.product,.catalog,.cart,.form-card,.table-card,.order-card,
+  .product-card,.kpi,.cash-entry,.table-grid,.note-box,.preview,details) {
+  border-radius: var(--mf-radius-lg);
+  border-color: var(--mf-line);
+  box-shadow: 0 10px 30px rgba(0,0,0,.12);
+}
+:where(.card,.order,.product,.catalog,.cart,.form-card,.table-card,.order-card,
+  .product-card,.kpi,.cash-entry,.table-grid) {
+  background-color: var(--mf-surface);
+}
+:where(.card,.order,.product,.catalog,.cart,.form-card,.table-card,.order-card,
+  .product-card) { min-width: 0; }
+:where(.card,.order,.product,.product-card,.order-card) {
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+:where(.card,.order,.product,.product-card,.order-card):hover {
+  border-color: rgba(89,230,180,.24);
+}
+:where(.tag,.count,.status,.demo-label) { border-radius: 999px; }
+:where(.tag,.count) { padding: 6px 10px; font-weight: 750; }
+:where(.empty) { border-radius: 15px; padding: 26px 20px; }
+:where(.note,.note-box,.note.error,.note.info) { border-radius: 15px; }
+
+/* Navigation and dialogs. */
+:where(.topbar,.topbar header,.topbar nav) {
+  border-color: var(--mf-line);
+  backdrop-filter: blur(18px);
+}
+:where(.nav-btn) { border-radius: 12px; }
+:where(.nav-btn:hover,.nav-btn.active) {
+  background: var(--mf-mint-soft);
+  border-color: rgba(89,230,180,.22);
+}
+:where(dialog) {
+  border: 1px solid var(--mf-line-strong);
+  border-radius: 23px;
+  background: #101d2b;
+  color: var(--mf-text);
+  box-shadow: 0 28px 90px rgba(0,0,0,.55);
+}
+:where(dialog)::backdrop {
+  background: rgba(2,8,14,.72);
+  backdrop-filter: blur(7px);
+}
+:where(.dialog-inner) { padding: clamp(20px, 4vw, 28px); }
+
+/* Small finishing details. */
+:where(.amount,.price,.price-value,.kpi-value,.summary-row strong) {
+  font-variant-numeric: tabular-nums;
+}
+:where(.mf-select-trigger) {
+  border-radius: 13px;
+}
+:where(.mf-select-menu) {
+  border-radius: 16px;
+  box-shadow: var(--mf-shadow);
+}
+:where(.mf-select-option) {
+  border-radius: 10px;
+}
+:where(.toast) {
+  border-radius: 15px;
+  box-shadow: var(--mf-shadow);
+}
+:where(.divider,hr) { border-color: var(--mf-line); }
+
+@media (max-width: 640px) {
+  :where(button,.button,.btn,.add,.checkout,.submit-order,.quick-action) {
+    min-height: 43px;
+  }
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,select) {
+    font-size: 16px;
+  }
+  :where(.card,.order,.product,.catalog,.cart,.form-card,.table-card,.order-card,
+  .product-card) { border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
