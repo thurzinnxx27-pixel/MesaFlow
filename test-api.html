@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teste de conexão — MesaFlow</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#08111f;color:#edf5f2;font:16px system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,560px);background:#101d2d;border:1px solid #26394c;border-radius:20px;padding:28px}
+    h1{margin:0 0 8px;font-size:25px}p{color:#a9bac8;line-height:1.55}
+    button{border:0;border-radius:12px;background:#8ce6c2;color:#062319;font-weight:700;padding:14px 18px;font-size:15px;cursor:pointer}
+    button:disabled{opacity:.6;cursor:wait}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#081421;border:1px solid #26394c;padding:16px;border-radius:12px;color:#c9f7e3;min-height:80px}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Teste de conexão MesaFlow</h1>
+    <p>Esta página verifica se o site consegue obter um token App Check do Firebase e se a API do MesaFlow consegue validá-lo. Nenhum pedido será criado.</p>
+    <button id="test">Testar App Check e API</button>
+    <p id="status">Aguardando o teste.</p>
+    <pre id="result">Nenhum teste realizado.</pre>
+  </main>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
+    import { firebaseConfig, appCheckSiteKey, firebaseConfigured } from "./firebase-config.js";
+
+    const button = document.querySelector("#test");
+    const status = document.querySelector("#status");
+    const result = document.querySelector("#result");
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      status.textContent = "Obtendo token de segurança do Firebase...";
+      result.textContent = "Aguarde...";
+      try {
+        if (!firebaseConfigured) throw new Error("firebase-config.js ainda não está configurado.");
+        const app = initializeApp(firebaseConfig);
+        const appCheck = initializeAppCheck(app, {
+          provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
+          isTokenAutoRefreshEnabled: true
+        });
+        const tokenResult = await getToken(appCheck, false);
+        if (!tokenResult.token) throw new Error("O Firebase não retornou um token App Check.");
+
+        status.textContent = "Token recebido. Verificando na API MesaFlow...";
+        const response = await fetch("https://mesaflow-api.thurzinnxx27.workers.dev/verify-app-check", {
+          method: "POST",
+          headers: {
+            "X-Firebase-AppCheck": tokenResult.token,
+            "Content-Type": "application/json"
+          },
+          body: "{}"
+        });
+        const data = await response.json();
+        result.textContent = JSON.stringify({ httpStatus: response.status, response: data }, null, 2);
+        status.textContent = response.ok && data.ok
+          ? "Sucesso! O App Check foi validado pela API."
+          : "A API respondeu, mas a validação não passou. Veja o resultado abaixo.";
+      } catch (error) {
+        status.textContent = "Não foi possível concluir o teste.";
+        result.textContent = error?.message || String(error);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
