@@ -366,6 +366,58 @@ async function createOrder(request, env) {
   }
 }
 
+
+async function createLead(request, env) {
+  await verifyAppCheck(request, env);
+  let data;
+  try { data = await request.json(); }
+  catch { fail(400, "Envie os dados em formato JSON."); }
+  if (!data || typeof data !== "object" || Array.isArray(data)) fail(400, "Solicitação inválida.");
+  if (typeof data.website === "string" && data.website.trim()) fail(400, "Solicitação inválida.");
+
+  const name = text(data.name, "Nome", 100);
+  const businessName = text(data.businessName, "Estabelecimento", 120);
+  const phone = text(data.phone, "WhatsApp", 25);
+  const digits = phone.replace(/\\D/g, "");
+  if (digits.length < 10 || digits.length > 13) fail(400, "Informe um WhatsApp válido com DDD.");
+  const email = optionalText(data.email, 160);
+  if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) fail(400, "Informe um e-mail válido.");
+  const plan = text(data.plan, "Plano", 40);
+  const businessType = text(data.businessType, "Tipo de negócio", 60);
+  const otherBusinessType = optionalText(data.otherBusinessType, 120);
+  const needs = optionalText(data.needs, 1200);
+  if (!["Ainda não definido", "Básico", "Profissional", "Completo", "Personalizado"].includes(plan)) {
+    fail(400, "Plano de interesse inválido.");
+  }
+  if (!["Restaurante", "Pizzaria", "Lanchonete", "Bar ou café", "Outro"].includes(businessType)) {
+    fail(400, "Tipo de negócio inválido.");
+  }
+  if (businessType === "Outro" && !otherBusinessType) fail(400, "Informe qual é o tipo de estabelecimento.");
+
+  const leadId = randomId();
+  const accessToken = await googleAccessToken(env);
+  const fields = {
+    name,
+    businessName,
+    phone,
+    email,
+    plan,
+    businessType,
+    otherBusinessType,
+    needs,
+    source: "website",
+    status: "new"
+  };
+  await firestoreFetch("/documents:commit", accessToken, {
+    project: env.FIREBASE_PROJECT_ID,
+    method: "POST",
+    body: JSON.stringify({
+      writes: [createWrite(env.FIREBASE_PROJECT_ID, "platformLeads/" + leadId, fields, ["createdAt"])]
+    })
+  });
+  return { leadId };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -400,6 +452,17 @@ export default {
       } catch (error) {
         const status = error.status || 500;
         const safeMessage = status >= 500 ? "Não foi possível registrar o pedido agora. Tente novamente." : error.message;
+        return response({ error: safeMessage }, status);
+      }
+    }
+    if (request.method === "POST" && url.pathname === "/leads") {
+      try {
+        if (!env.FIREBASE_SERVICE_ACCOUNT || !env.FIREBASE_PROJECT_ID) fail(500, "Configuração do servidor incompleta.");
+        const result = await createLead(request, env);
+        return response({ ok: true, ...result }, 201);
+      } catch (error) {
+        const status = error.status || 500;
+        const safeMessage = status >= 500 ? "Não foi possível enviar sua solicitação agora. Tente novamente." : error.message;
         return response({ error: safeMessage }, status);
       }
     }
