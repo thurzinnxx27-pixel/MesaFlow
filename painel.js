@@ -11,7 +11,7 @@ const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
 const roleNames = { owner:"Proprietário", manager:"Gerente", waiter:"Garçom", kitchen:"Cozinha", cashier:"Caixa", driver:"Entregador" };
 const statusNames = { received:"Recebido", preparing:"Em preparo", ready:"Pronto", out_for_delivery:"Saiu para entrega", delivered:"Entregue", cancelled:"Cancelado" };
 let app, auth, db, functions, currentUser, currentRestaurantId, currentMembership, isPlatformAdmin=false;
-let stopProducts=null, stopOrders=null, stopContacts=null, currentProducts=[], currentOrders=[], orderContacts={};
+let stopProducts=null, stopOrders=null, stopContacts=null, stopLeads=null, currentProducts=[], currentOrders=[], currentLeads=[], orderContacts={};
 
 function notice(message,kind="info"){
  const el=$("#globalNotice");el.hidden=!message;el.className="note "+kind;el.textContent=message;
@@ -34,6 +34,47 @@ function clearListeners(){
  if(stopOrders){stopOrders();stopOrders=null;}
  if(stopContacts){stopContacts();stopContacts=null;}
 }
+
+function stopPlatformLeadListener(){
+ if(stopLeads){stopLeads();stopLeads=null;}
+}
+function renderPlatformLeads(){
+ const count=currentLeads.length;
+ $("#leadCount").textContent=count+" "+(count===1?"solicitação":"solicitações");
+ if(!count){
+  $("#leadList").innerHTML='<div class="empty">Nenhuma solicitação recebida ainda. Quando alguém preencher o formulário do site, ela aparecerá aqui.</div>';
+  return;
+ }
+ $("#leadList").innerHTML=currentLeads.map((lead)=>{
+  const created=lead.createdAt?.toDate?lead.createdAt.toDate().toLocaleString("pt-BR"):"Data não disponível";
+  const digits=String(lead.phone||"").replace(/\\D/g,"");
+  const whatsapp=digits?(digits.startsWith("55")?digits:"55"+digits):"";
+  const contact=[];
+  if(lead.phone&&whatsapp)contact.push('<a href="https://wa.me/'+escapeHtml(whatsapp)+'" target="_blank" rel="noopener">WhatsApp: '+escapeHtml(lead.phone)+'</a>');
+  if(lead.email)contact.push('<a href="mailto:'+escapeHtml(lead.email)+'">E-mail: '+escapeHtml(lead.email)+'</a>');
+  return '<article class="lead-card">'
+   +'<div class="lead-card-head"><div><span class="lead-status">Nova solicitação</span><h3>'+escapeHtml(lead.name||"Sem nome")+'</h3><div class="muted" style="font-size:12px">'+escapeHtml(lead.businessName||"Estabelecimento não informado")+'</div></div>'
+   +'<time class="lead-time">'+escapeHtml(created)+'</time></div>'
+   +'<div class="lead-meta"><span>Plano: <strong>'+escapeHtml(lead.plan||"Não informado")+'</strong></span><span>Segmento: <strong>'+escapeHtml(lead.businessType==="Outro"?(lead.otherBusinessType||"Outro"):lead.businessType||"Não informado")+'</strong></span>'
+   +(contact.length?contact.join(""):"<span>Sem contato informado</span>")+'</div>'
+   +(lead.needs?'<div class="lead-needs">'+escapeHtml(lead.needs)+'</div>':"")
+   +'</article>';
+ }).join("");
+}
+function attachPlatformLeadListener(){
+ stopPlatformLeadListener();
+ $("#leadList").innerHTML='<div class="empty">Buscando solicitações...</div>';
+ const leadsQuery=query(collection(db,"platformLeads"),orderBy("createdAt","desc"),limit(100));
+ stopLeads=onSnapshot(leadsQuery,(snapshot)=>{
+  currentLeads=snapshot.docs.map((item)=>({id:item.id,...item.data()}));
+  renderPlatformLeads();
+ },(error)=>{
+  currentLeads=[];
+  $("#leadCount").textContent="—";
+  $("#leadList").innerHTML='<div class="empty">Não foi possível carregar as solicitações. Verifique se as regras atualizadas do Firestore já foram publicadas. ('+escapeHtml(error.message)+')</div>';
+ });
+}
+
 function renderProducts(){
  $("#productCount").textContent=currentProducts.length+" produtos";
  if(!currentProducts.length){
@@ -302,13 +343,15 @@ function setupEvents(){
 if(requireConfig()){
  setupEvents();
  onAuthStateChanged(auth,async(user)=>{
-  currentUser=user||null;clearListeners();
+  currentUser=user||null;clearListeners();stopPlatformLeadListener();currentLeads=[];
   $("#loginView").hidden=!!user;$("#appView").hidden=!user;
   if(!user){$("#workspace").hidden=true;notice("Entre com a conta criada pelo administrador do MesaFlow.");return;}
   try{
    const token=await getIdTokenResult(user);
    isPlatformAdmin=token.claims.platformAdmin===true;
    $("#platformAdminPanel").hidden=!isPlatformAdmin;
+   $("#platformLeadsPanel").hidden=!isPlatformAdmin;
+   if(isPlatformAdmin)attachPlatformLeadListener();
    $("#welcome").textContent="Olá, "+(user.displayName||user.email||"");
    $("#accountMeta").textContent=user.email||"Conta autenticada";
    $("#restaurantId").value=localStorage.getItem("mesaflow-active-restaurant")||"";
