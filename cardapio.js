@@ -1,8 +1,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js";
 import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { firebaseConfig, appCheckSiteKey, firebaseConfigured } from "./firebase-config.js";
 
+const API_URL = "https://mesaflow-api.thurzinnxx27.workers.dev";
 const $ = (selector) => document.querySelector(selector);
 const money = (cents) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((Number(cents) || 0) / 100);
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -13,6 +14,7 @@ const cart = new Map();
 let menu = null;
 let products = [];
 let selectedCategory = "Todas";
+let appCheck = null;
 
 function showStatus(message, isError = false) {
   const node = $("#status");
@@ -54,25 +56,26 @@ function renderProducts() {
     const matchesQuery = (product.name + " " + (product.description || "")).toLocaleLowerCase("pt-BR").includes(query);
     return matchesCategory && matchesQuery;
   });
-
   $("#products").innerHTML = filtered.map((product) => {
     const image = typeof product.imageUrl === "string" && /^https:\/\//i.test(product.imageUrl)
       ? '<img loading="lazy" src="' + escapeHtml(product.imageUrl) + '" alt="' + escapeHtml(product.name) + '">'
       : '<div class="placeholder" aria-hidden="true">M</div>';
+    const button = menu.acceptingOrders === true
+      ? '<button type="button" class="add" data-add="' + escapeHtml(product.id) + '">Adicionar</button>'
+      : '<button type="button" class="add" disabled>Pedidos fechados</button>';
     return '<article class="product">' + image
       + '<h3>' + escapeHtml(product.name) + '</h3>'
       + '<p>' + escapeHtml(product.description || product.category || "Preparado pelo estabelecimento.") + '</p>'
-      + '<div class="product-bottom"><span class="price">' + money(product.priceCents) + '</span>'
-      + '<button type="button" class="add" disabled title="Pedidos online ainda não estão disponíveis">Pedidos em breve</button></div></article>';
+      + '<div class="product-bottom"><span class="price">' + money(product.priceCents) + '</span>' + button + '</div></article>';
   }).join("") || '<p class="fine">Nenhum produto encontrado nesta busca.</p>';
+}
+function selectedChannel() {
+  return document.querySelector('input[name="channel"]:checked')?.value || (menu.deliveryEnabled ? "delivery" : "pickup");
 }
 function getTotals(channel = selectedChannel()) {
   const subtotal = [...cart.values()].reduce((sum, item) => sum + item.product.priceCents * item.quantity, 0);
   const deliveryFee = channel === "delivery" ? Number(menu.deliveryFeeCents || 0) : 0;
   return { subtotal, deliveryFee, total: subtotal + deliveryFee };
-}
-function selectedChannel() {
-  return document.querySelector('input[name="channel"]:checked')?.value || (menu.deliveryEnabled ? "delivery" : "pickup");
 }
 function renderCart() {
   const totalItems = [...cart.values()].reduce((sum, item) => sum + item.quantity, 0);
@@ -88,12 +91,10 @@ function renderCart() {
     + '" maxlength="160" placeholder="Observação deste item (opcional)" style="width:100%;margin-top:8px;border:1px solid var(--line);background:#142232;color:var(--text);border-radius:9px;padding:8px 9px;font-size:11px">'
     + '</div>'
   ).join("");
-
   for (const [id, item] of cart) {
     const field = document.querySelector('[data-note="' + CSS.escape(id) + '"]');
     if (field) field.value = item.note;
   }
-
   updateSummary();
   $("#openCheckout").disabled = cart.size === 0;
 }
@@ -129,25 +130,77 @@ function addToCart(productId) {
   renderCart();
   showToast("Produto adicionado ao pedido.");
 }
-
+async function submitOrder(event) {
+  event.preventDefault();
+  if (!cart.size) return;
+  const form = $("#checkoutForm");
+  if (!form.reportValidity()) return;
+  const button = $("#submitOrder");
+  const feedback = $("#checkoutFeedback");
+  button.disabled = true;
+  button.textContent = "Enviando pedido...";
+  feedback.textContent = "Validando segurança e enviando seu pedido...";
+  try {
+    const tokenResult = await getToken(appCheck, false);
+    if (!tokenResult?.token) throw new Error("Não foi possível validar a segurança. Atualize a página.");
+    const channel = selectedChannel();
+    const payload = {
+      slug,
+      customerName: $("#customerName").value.trim(),
+      phone: $("#phone").value.trim(),
+      channel,
+      address: channel === "delivery" ? $("#address").value.trim() : "",
+      note: $("#orderNote").value.trim(),
+      items: [...cart.entries()].map(([productId, item]) => ({
+        productId,
+        quantity: item.quantity,
+        note: item.note
+      }))
+    };
+    const response = await fetch(API_URL + "/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Firebase-AppCheck": tokenResult.token
+      },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.ok !== true) throw new Error(result.error || "Não foi possível enviar o pedido.");
+    $("#checkoutDialog").close();
+    cart.clear();
+    renderCart();
+    form.reset();
+    setupMethods();
+    updateSummary();
+    const receipt = "Pedido recebido com sucesso! Número: " + result.orderId;
+    showToast("Pedido enviado ao restaurante!");
+    showStatus(receipt + " — Total: " + money(result.totalCents) + ". O pagamento será combinado diretamente com o estabelecimento.", false);
+  } catch (error) {
+    console.error(error);
+    feedback.textContent = error.message || "Falha ao enviar o pedido. Tente novamente.";
+    feedback.style.color = "var(--danger)";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enviar pedido";
+  }
+}
 async function start() {
   if (!slug || !/^[a-z0-9-]{3,48}$/.test(slug)) {
     showStatus("Este link de cardápio está incompleto ou inválido.", true);
     return;
   }
   if (!firebaseConfigured) {
-    showStatus("O cardápio está preparado, mas ainda não foi conectado ao Firebase. O estabelecimento poderá divulgar o link depois da configuração técnica.", true);
+    showStatus("O cardápio ainda não foi conectado ao Firebase.", true);
     return;
   }
-
   try {
     const app = initializeApp(firebaseConfig);
-    initializeAppCheck(app, {
+    appCheck = initializeAppCheck(app, {
       provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
       isTokenAutoRefreshEnabled: true
     });
     const firestore = getFirestore(app);
-
     const menuSnap = await getDoc(doc(firestore, "publicMenus", slug));
     if (!menuSnap.exists() || menuSnap.data().isPublished !== true) {
       showStatus("Este cardápio não está publicado ou não foi encontrado.", true);
@@ -158,18 +211,18 @@ async function start() {
     products = productsSnap.docs.map((snapshot) => ({ id: snapshot.id, ...snapshot.data() }))
       .filter((product) => product.active === true && Number.isSafeInteger(product.priceCents) && product.priceCents > 0)
       .sort((a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0));
-
     if (!products.length) {
       showStatus("O estabelecimento ainda não publicou produtos neste cardápio.", true);
       return;
     }
-
     $("#restaurantName").textContent = menu.restaurantName || "Cardápio";
-    $("#restaurantSubtitle").textContent = "Confira os produtos e preços deste estabelecimento. Os pedidos online serão liberados em breve.";
+    $("#restaurantSubtitle").textContent = menu.acceptingOrders === true
+      ? "Escolha seus produtos, adicione ao carrinho e envie seu pedido."
+      : "Este estabelecimento está com os pedidos online fechados no momento.";
     document.title = (menu.restaurantName || "Cardápio") + " | MesaFlow";
     setupMethods();
-    document.querySelector(".cart").hidden = true;
-    document.querySelector(".menu-layout").style.gridTemplateColumns = "1fr";
+    document.querySelector(".cart").hidden = menu.acceptingOrders !== true;
+    document.querySelector(".menu-layout").style.gridTemplateColumns = menu.acceptingOrders === true ? "" : "1fr";
     renderCategories();
     renderProducts();
     renderCart();
@@ -203,7 +256,6 @@ $("#cartList").addEventListener("click", (event) => {
     item.quantity += Number(event.target.dataset.step);
     if (item.quantity <= 0) cart.delete(id);
     else if (item.quantity > 20) item.quantity = 20;
-    else cart.set(id, item);
   }
   renderCart();
 });
@@ -214,6 +266,7 @@ $("#cartList").addEventListener("input", (event) => {
 $("#openCheckout").addEventListener("click", () => {
   if (!cart.size) return;
   $("#checkoutFeedback").textContent = "";
+  $("#checkoutFeedback").style.color = "";
   $("#checkoutDialog").showModal();
 });
 $("#closeCheckout").addEventListener("click", () => $("#checkoutDialog").close());
@@ -222,4 +275,5 @@ $("#methodOptions").addEventListener("change", () => {
   $("#address").required = selectedChannel() === "delivery";
   updateSummary();
 });
+$("#checkoutForm").addEventListener("submit", submitOrder);
 start();
